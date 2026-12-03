@@ -1,0 +1,466 @@
+:root {
+  --paper-bg: #fbf6ec;
+  --paper-card: #fffdf7;
+  --ink: #362016;
+  --ink-soft: #6e4e3d;
+  --ink-muted: #987a68;
+  --terracotta: #c85838;
+  --vermilion: #c63322;
+  --ochre: #d89438;
+  --slipper-blue: #2758b5;
+  --slate-ink: #515e72;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* Reserved AdMob adaptive banner height (updated dynamically by native AdMob SizeChanged event) */
+  --ad-banner-height: 60px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper-bg);
+  color: var(--ink);
+  font-family: "Noto Serif TC", "BiauKai", "DFKai-SB", "PingFang TC", "Microsoft JhengHei", serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.app-shell {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--paper-bg);
+}
+
+/* Top bar */
+.top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: 6px;
+  padding: calc(16px + var(--safe-top)) 16px 8px;
+  pointer-events: none;
+}
+
+.brand-center {
+  text-align: center;
+  pointer-events: auto;
+  min-width: 0;
+}
+
+.brand-center h1 {
+  font-size: clamp(19px, 5.2vw, 23px);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-indent: 0.08em;
+  color: var(--ink);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.top-actions {
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: auto;
+}
+
+.ink-pill-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: #c55d40;
+  color: #fff8ee;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 2px 3px 0 rgba(54, 32, 22, 0.22);
+  transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.14s ease;
+}
+
+.ink-pill-btn.is-muted {
+  background: #efe5d6;
+  color: var(--ink);
+}
+
+.ink-pill-btn:hover {
+  transform: translateY(-1px);
+}
+
+.ink-pill-btn:active {
+  transform: translateY(1px);
+  box-shadow: 1px 1px 0 rgba(54, 32, 22, 0.2);
+}
+
+/* Interactive stage automatically occupies all space ABOVE the bottom banner ad slot */
+.stage-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.stage-wrap.is-holding {
+  cursor: grabbing;
+}
+
+#stage-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Hand-drawn result card */
+.result-card {
+  position: absolute;
+  top: calc(68px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(0) scale(1);
+  z-index: 15;
+  min-width: 268px;
+  max-width: min(88vw, 356px);
+  padding: 13px 22px 12px;
+  border-radius: 22px;
+  text-align: center;
+  background: rgba(255, 252, 244, 0.94);
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 5px 0 rgba(54, 32, 22, 0.16);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.3s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.result-card.hidden {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-12px) scale(0.94);
+}
+
+.result-card[data-outcome="sheng"] {
+  border-color: var(--vermilion);
+  box-shadow: 4px 5px 0 rgba(198, 51, 34, 0.2);
+}
+
+.result-card[data-outcome="xiao"] {
+  border-color: #b87324;
+  box-shadow: 4px 5px 0 rgba(184, 115, 36, 0.2);
+}
+
+.result-card[data-outcome="yin"] {
+  border-color: var(--slate-ink);
+  box-shadow: 4px 5px 0 rgba(81, 94, 114, 0.18);
+}
+
+.result-card[data-outcome="li"] {
+  border-color: #c28014;
+  box-shadow: 4px 5px 0 rgba(216, 148, 56, 0.28);
+}
+
+.result-badge-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.result-stamp {
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #fff8ee;
+  background: var(--vermilion);
+  border: 2px solid var(--ink);
+  transform: rotate(-4deg);
+}
+
+.result-card[data-outcome="xiao"] .result-stamp {
+  background: #d0842c;
+}
+
+.result-card[data-outcome="yin"] .result-stamp {
+  background: #5b687c;
+}
+
+.result-card[data-outcome="li"] .result-stamp {
+  background: #d4961a;
+}
+
+.result-title {
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+  color: var(--ink);
+}
+
+.result-faces {
+  margin-top: 4px;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--terracotta);
+}
+
+.result-card[data-outcome="yin"] .result-faces {
+  color: var(--slate-ink);
+}
+
+.result-desc {
+  margin-top: 3px;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  text-wrap: balance;
+}
+
+/* Prompt pill positioned cleanly above the 3-circle dock inside stage-wrap */
+.prompt-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 126px;
+  z-index: 15;
+  display: flex;
+  justify-content: center;
+  padding: 0 20px;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.prompt-bar.is-faded {
+  opacity: 0;
+}
+
+.prompt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6.5px 15px;
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.9);
+  border: 1.8px solid rgba(54, 32, 22, 0.48);
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(54, 32, 22, 0.1);
+}
+
+.prompt-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--terracotta);
+  animation: pulseDot 1.8s ease-in-out infinite;
+}
+
+.stage-wrap.is-holding .prompt-pill {
+  border-color: var(--vermilion);
+  background: #fff4ec;
+}
+
+.stage-wrap.is-holding .prompt-dot {
+  background: var(--vermilion);
+  animation: pulseDotFast 0.32s ease-in-out infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(0.9); opacity: 0.65; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+@keyframes pulseDotFast {
+  0%, 100% { transform: scale(0.85); opacity: 0.8; }
+  50% { transform: scale(1.38); opacity: 1; }
+}
+
+/* Style A signature 3-circle bottom style dock (sits cleanly with generous 16px buffer above the ad banner) */
+.style-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 25;
+  padding: 6px 18px 16px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.style-dock-list {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 20px;
+  pointer-events: auto;
+}
+
+.dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ink);
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  transition: transform 0.16s ease;
+}
+
+.dock-item:active {
+  transform: scale(0.94);
+}
+
+.dock-circle {
+  position: relative;
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  background: var(--paper-card);
+  border: 2.4px solid var(--ink);
+  display: grid;
+  place-items: center;
+  box-shadow: 2px 3px 0 rgba(54, 32, 22, 0.14);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.dock-item:hover .dock-circle {
+  transform: translateY(-2px);
+}
+
+.dock-item.is-selected .dock-circle {
+  border-color: var(--terracotta);
+  background: #fff8ee;
+  transform: translateY(-3px) scale(1.04);
+  box-shadow:
+    0 0 0 3.5px var(--paper-bg),
+    0 0 0 6px var(--terracotta),
+    3px 6px 0 rgba(164, 72, 42, 0.18);
+}
+
+.dock-preview {
+  width: 62px;
+  height: 62px;
+  display: block;
+}
+
+.dock-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--ink-soft);
+  transition: color 0.2s ease;
+}
+
+.dock-item.is-selected .dock-label {
+  color: var(--terracotta);
+}
+
+/* Dedicated Bottom Banner Ad Safe Zone (strictly separated from interactive controls to avoid accidental clicks) */
+.ad-banner-slot {
+  position: relative;
+  z-index: 30;
+  flex-shrink: 0;
+  width: 100%;
+  height: calc(var(--ad-banner-height) + var(--safe-bottom));
+  padding: 5px 12px calc(5px + var(--safe-bottom));
+  background: #f4ecde;
+  border-top: 1.5px solid rgba(54, 32, 22, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* When native AdMob banner overlays on Android/iOS, hide the web placeholder text */
+.ad-banner-slot.is-native-ad .ad-web-preview {
+  display: none;
+}
+
+.ad-web-preview {
+  width: min(100%, 340px);
+  height: 48px;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(110, 78, 61, 0.42);
+  background: rgba(255, 252, 245, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+.ad-tag {
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: #c55d40;
+  color: #fff8ee;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.ad-preview-text {
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.result-card.hidden {
+  display: block !important;
+}
+
+@media (max-width: 370px) {
+  .style-dock-list {
+    gap: 14px;
+  }
+  .dock-circle {
+    width: 68px;
+    height: 68px;
+  }
+  .dock-preview {
+    width: 56px;
+    height: 56px;
+  }
+}
