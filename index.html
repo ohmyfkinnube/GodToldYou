@@ -2,80 +2,108 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#fbf6ec" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>神明溝通小工具</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>神明溝通小工具 — 隱私權政策 | Privacy Policy</title>
+  <style>
+    :root {
+      --bg: #fbf6ec;
+      --card: #fffdf7;
+      --ink: #362016;
+      --muted: #6e4e3d;
+      --accent: #c85838;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 18px 56px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "PingFang TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.75;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 32px 28px;
+      box-shadow: 4px 6px 0 rgba(54, 32, 22, 0.12);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: 0.06em;
+    }
+    .updated {
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-bottom: 24px;
+    }
+    h2 {
+      margin: 26px 0 8px;
+      font-size: 18px;
+      color: var(--accent);
+      border-bottom: 1.5px dashed rgba(54, 32, 22, 0.2);
+      padding-bottom: 4px;
+    }
+    p, li { font-size: 15px; }
+    ul { padding-left: 20px; }
+    a { color: var(--accent); }
+    hr {
+      border: none;
+      border-top: 2px solid rgba(54, 32, 22, 0.16);
+      margin: 36px 0;
+    }
+  </style>
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <!-- Top hand-drawn header -->
-    <header class="top-bar">
-      <div class="top-spacer" aria-hidden="true"></div>
-      <div class="brand-center">
-        <h1>神明溝通小工具</h1>
-      </div>
-      <div class="top-actions">
-        <button id="sound-toggle" class="ink-pill-btn" type="button" aria-label="切換音效" title="切換音效">
-          <svg id="sound-icon-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-          </svg>
-          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-            <line x1="23" y1="9" x2="17" y2="15"></line>
-            <line x1="17" y1="9" x2="23" y2="15"></line>
-          </svg>
-          <span id="sound-label">音效</span>
-        </button>
-      </div>
-    </header>
+  <main>
+    <h1>《神明溝通小工具》隱私權政策</h1>
+    <p class="updated">最後更新日期：2026 年 12 月 3 日</p>
 
-    <!-- Main interactive stage -->
-    <main id="stage-wrap" class="stage-wrap" role="application" aria-label="按住螢幕搖動雙手，放開即可擲出">
-      <canvas id="stage-canvas"></canvas>
+    <p>感謝您使用《神明溝通小工具》（以下簡稱「本應用程式」）。我們重視您的個人隱私，本隱私權政策說明本應用程式如何處理相關資訊。</p>
 
-      <!-- Result stamp card -->
-      <section id="result-card" class="result-card hidden" aria-live="polite">
-        <div class="result-badge-row">
-          <span id="result-stamp" class="result-stamp">吉</span>
-          <h2 id="result-title" class="result-title">聖筊</h2>
-        </div>
-        <p id="result-faces" class="result-faces">一正一反（一平一凸）</p>
-        <p id="result-desc" class="result-desc">神明應允・大吉順遂</p>
-      </section>
+    <h2>1. 開發者不主動蒐集個人資料</h2>
+    <p>本應用程式無需註冊或登入帳號，亦不會向外部伺服器上傳您的姓名、電子郵件、聯絡方式、位置或任何擲筊紀錄。您的介面設定（例如所選道具款式與音效開關）僅儲存在您裝置本機端（Local Storage）。</p>
 
-      <!-- Interaction prompt -->
-      <div id="prompt-bar" class="prompt-bar" aria-live="polite">
-        <div class="prompt-pill">
-          <span class="prompt-dot" aria-hidden="true"></span>
-          <span id="prompt-text">按住螢幕搖動・放開即擲出</span>
-        </div>
-      </div>
+    <h2>2. 第三方廣告服務（Google AdMob）</h2>
+    <p>本應用程式為免費提供，畫面下方整合了 <strong>Google AdMob</strong> 橫幅廣告服務。Google AdMob 可能會依據您的裝置設定與同意狀態，自動蒐集部分非可直接識別個人身分的裝置資訊（例如廣告識別碼 Advertising ID / IDFA、IP 位址、裝置型號、系統版本與廣告互動紀錄），用於提供、個人化或衡量廣告成效。</p>
+    <ul>
+      <li>Google 隱私權政策：<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a></li>
+      <li>Google 廣告技術與隱私說明：<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">https://policies.google.com/technologies/ads</a></li>
+    </ul>
+    <p>您隨時可於 Android「設定 → Google → 廣告」或 iOS「設定 → 隱私權與安全性 → 追蹤」中重設或停用個人化廣告追蹤。</p>
 
-      <!-- Bottom circular style dock (cleanly separated above the ad banner safe zone) -->
-      <nav class="style-dock" aria-label="選擇道具款式">
-        <div id="style-dock-list" class="style-dock-list"></div>
-      </nav>
-    </main>
+    <h2>3. 兒童隱私保護</h2>
+    <p>本應用程式不以 13 歲以下兒童為主要對象，亦不會刻意蒐集兒童的個人識別資訊。若您為家長或監護人並發現相關疑慮，請與我們聯繫。</p>
 
-    <!-- Reserved Bottom Banner Ad Safe Zone (native AdMob Adaptive Banner overlays here) -->
-    <footer id="ad-banner-slot" class="ad-banner-slot" aria-label="底部橫幅廣告區">
-      <div id="ad-web-preview" class="ad-web-preview">
-        <span class="ad-tag">AD</span>
-        <span class="ad-preview-text">底部橫幅廣告預留區（AdMob Adaptive Banner）</span>
-      </div>
-    </footer>
-  </div>
+    <h2>4. 政策修訂與聯絡方式</h2>
+    <p>我們可能會因應法規或服務更新而修訂本政策，最新版本將公告於本頁面。如有任何隱私權疑問，請來信聯絡：<a href="mailto:y010548@gmail.com"><strong>y010548@gmail.com</strong></a>。</p>
 
-  <script src="./styles-data.js"></script>
-  <script src="./audio.js"></script>
-  <script src="./renderer.js"></script>
-  <script src="./ads.js"></script>
-  <script src="./app.js"></script>
+    <hr />
+
+    <h1>Privacy Policy — 神明溝通小工具 (God Talk Helper)</h1>
+    <p class="updated">Last Updated: December 3, 2026</p>
+
+    <p>Thank you for using <strong>神明溝通小工具</strong> ("the App"). Your privacy is important to us. This Privacy Policy explains how information is handled when you use the App.</p>
+
+    <h2>1. Information We Do Not Collect</h2>
+    <p>The App does not require account registration and does not collect, store, or transmit your personal information (such as your name, email address, contacts, precise location, or divination history) to our own servers. User preferences (such as selected item style and sound toggle) are stored solely on your local device.</p>
+
+    <h2>2. Third-Party Advertising (Google AdMob)</h2>
+    <p>The App displays banner advertisements provided by <strong>Google AdMob</strong>. Depending on your device settings and consent choices, Google AdMob may collect certain device and usage data (such as Advertising ID / IDFA, IP address, device information, and ad interaction metrics) to deliver and measure ads. For more details, please review:</p>
+    <ul>
+      <li>Google Privacy Policy: <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">https://policies.google.com/privacy</a></li>
+      <li>How Google uses data in ads: <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">https://policies.google.com/technologies/ads</a></li>
+    </ul>
+    <p>You may opt out of personalized advertising or reset your Advertising ID at any time through your Android or iOS device privacy settings.</p>
+
+    <h2>3. Children's Privacy</h2>
+    <p>The App is not directed to children under the age of 13, and we do not knowingly collect personal information from children.</p>
+
+    <h2>4. Contact Us</h2>
+    <p>If you have any questions regarding this Privacy Policy, please contact us at: <a href="mailto:y010548@gmail.com"><strong>y010548@gmail.com</strong></a>.</p>
+  </main>
 </body>
 </html>
