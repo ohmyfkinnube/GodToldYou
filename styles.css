@@ -7,11 +7,13 @@
   --terracotta: #c85838;
   --vermilion: #c63322;
   --ochre: #d89438;
+  --sandalwood-dark: #4c2315;
+  --sandalwood-mid: #753b22;
+  --sandalwood-gold: #deb062;
   --slipper-blue: #2758b5;
   --slate-ink: #515e72;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* Reserved AdMob adaptive banner height (updated dynamically by native AdMob SizeChanged event) */
   --ad-banner-height: 60px;
 }
 
@@ -44,32 +46,30 @@ body {
   background: var(--paper-bg);
 }
 
-/* Top bar */
+/* Top bar: Title on left, Vibration & Sound toggles side by side on right */
 .top-bar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   z-index: 20;
-  display: grid;
-  grid-template-columns: 72px 1fr auto;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  padding: calc(16px + var(--safe-top)) 16px 8px;
+  justify-content: space-between;
+  gap: 8px;
+  padding: calc(14px + var(--safe-top)) 14px 8px;
   pointer-events: none;
 }
 
-.brand-center {
-  text-align: center;
+.brand-left {
   pointer-events: auto;
   min-width: 0;
 }
 
-.brand-center h1 {
-  font-size: clamp(19px, 5.2vw, 23px);
+.brand-left h1 {
+  font-size: clamp(20px, 5.4vw, 24px);
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-indent: 0.08em;
+  letter-spacing: 0.09em;
   color: var(--ink);
   line-height: 1.15;
   white-space: nowrap;
@@ -77,13 +77,15 @@ body {
 
 .top-actions {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 7px;
   pointer-events: auto;
+  flex-shrink: 0;
 }
 
 .ink-pill-btn {
-  height: 36px;
-  padding: 0 13px;
+  height: 34px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 2px solid var(--ink);
   background: #c55d40;
@@ -91,13 +93,13 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
   font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  box-shadow: 2px 3px 0 rgba(54, 32, 22, 0.22);
+  box-shadow: 2px 3px 0 rgba(54, 32, 22, 0.2);
   transition: transform 0.14s ease, background-color 0.2s ease, box-shadow 0.14s ease;
 }
 
@@ -112,10 +114,10 @@ body {
 
 .ink-pill-btn:active {
   transform: translateY(1px);
-  box-shadow: 1px 1px 0 rgba(54, 32, 22, 0.2);
+  box-shadow: 1px 1px 0 rgba(54, 32, 22, 0.18);
 }
 
-/* Interactive stage automatically occupies all space ABOVE the bottom banner ad slot */
+/* Main interactive stage */
 .stage-wrap {
   position: relative;
   flex: 1;
@@ -136,29 +138,219 @@ body {
   height: 100%;
 }
 
-/* Hand-drawn result card */
+/* ========================================================
+ * Hand-drawn Altar Table Scene (供桌 + 檀木相框 + 冒煙香爐)
+ * Generously sized so photos & custom names stand out clearly!
+ * ======================================================== */
+.altar-scene {
+  position: absolute;
+  top: calc(52px + var(--safe-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 16;
+  width: min(296px, 76vw);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.altar-items-row {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: -14px;
+  padding: 0 16px;
+}
+
+/* Enlarged Interactive Sandalwood Photo Frame (檀木相框) */
+.sandalwood-frame {
+  position: relative;
+  pointer-events: auto;
+  width: 118px;
+  height: 142px;
+  padding: 7px;
+  border-radius: 9px;
+  border: 2.5px solid var(--ink);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 224, 184, 0.04) 0px,
+      rgba(255, 224, 184, 0.04) 2px,
+      transparent 2px,
+      transparent 5px
+    ),
+    linear-gradient(155deg, #743920 0%, #4e2314 55%, #3c190d 100%);
+  box-shadow:
+    0 6px 12px rgba(54, 32, 22, 0.25),
+    inset 0 0 0 1.8px rgba(222, 176, 98, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.18s ease;
+}
+
+.sandalwood-frame:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 16px rgba(54, 32, 22, 0.28),
+    inset 0 0 0 2px rgba(238, 196, 118, 0.88);
+}
+
+.sandalwood-frame:active {
+  transform: scale(0.96);
+}
+
+.frame-edit-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--paper-card);
+  border: 2px solid var(--ink);
+  color: var(--terracotta);
+  display: grid;
+  place-items: center;
+  box-shadow: 1px 2px 0 rgba(54, 32, 22, 0.22);
+  z-index: 3;
+}
+
+.frame-inner-mat {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border-radius: 4px;
+  border: 1.6px solid rgba(54, 32, 22, 0.85);
+  background: linear-gradient(180deg, #fffaf0 0%, #f5e6cf 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.altar-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.altar-default-text {
+  padding: 6px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  color: var(--ink);
+  text-align: center;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+/* Carved nameplate strip shown at bottom of sandalwood frame when a photo is uploaded */
+.altar-nameplate {
+  width: 100%;
+  margin-top: 4px;
+  padding: 2.5px 6px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f3d296 0%, #d5a14d 100%);
+  border: 1.4px solid #362016;
+  color: #362016;
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+/* Enlarged Incense Censer + animated drifting smoke */
+.censer-wrap {
+  width: 90px;
+  height: 100px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-bottom: -2px;
+}
+
+.censer-svg {
+  width: 90px;
+  height: 98px;
+  display: block;
+  overflow: visible;
+}
+
+.smoke-wisp {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.smoke-1 {
+  animation: incenseDriftA 3.6s ease-in-out infinite;
+}
+
+.smoke-2 {
+  animation: incenseDriftB 4.1s ease-in-out infinite;
+}
+
+.smoke-3 {
+  animation: incenseDriftA 3.2s ease-in-out 0.6s infinite;
+}
+
+@keyframes incenseDriftA {
+  0%, 100% { transform: translate(0px, 0px) scaleY(1); opacity: 0.36; }
+  50% { transform: translate(2.5px, -3.5px) scaleY(1.08); opacity: 0.72; }
+}
+
+@keyframes incenseDriftB {
+  0%, 100% { transform: translate(0px, 0px) scaleY(1.04); opacity: 0.62; }
+  50% { transform: translate(-2.5px, -4px) scaleY(0.95); opacity: 0.28; }
+}
+
+.altar-table-svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 48px;
+  display: block;
+}
+
+/* Hand-drawn result card — shifted lower to give generous space for the enlarged altar & photo frame! */
 .result-card {
   position: absolute;
-  top: calc(68px + var(--safe-top));
+  top: calc(242px + var(--safe-top));
   left: 50%;
   transform: translateX(-50%) translateY(0) scale(1);
   z-index: 15;
-  min-width: 268px;
-  max-width: min(88vw, 356px);
-  padding: 13px 22px 12px;
-  border-radius: 22px;
+  min-width: 244px;
+  max-width: min(88vw, 340px);
+  padding: 9px 18px 8px;
+  border-radius: 19px;
   text-align: center;
-  background: rgba(255, 252, 244, 0.94);
-  border: 2.5px solid var(--ink);
-  box-shadow: 4px 5px 0 rgba(54, 32, 22, 0.16);
+  background: rgba(255, 252, 244, 0.95);
+  border: 2.4px solid var(--ink);
+  box-shadow: 4px 5px 0 rgba(54, 32, 22, 0.15);
   pointer-events: none;
   opacity: 1;
-  transition: opacity 0.3s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.28s ease, transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .result-card.hidden {
   opacity: 0;
-  transform: translateX(-50%) translateY(-12px) scale(0.94);
+  transform: translateX(-50%) translateY(-10px) scale(0.94);
 }
 
 .result-card[data-outcome="sheng"] {
@@ -185,16 +377,16 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 9px;
 }
 
 .result-stamp {
-  width: 29px;
-  height: 29px;
-  border-radius: 9px;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 800;
   color: #fff8ee;
   background: var(--vermilion);
@@ -215,19 +407,19 @@ body {
 }
 
 .result-title {
-  font-size: 29px;
+  font-size: 25px;
   font-weight: 800;
-  letter-spacing: 0.2em;
-  text-indent: 0.2em;
+  letter-spacing: 0.16em;
+  text-indent: 0.16em;
   color: var(--ink);
 }
 
 .result-faces {
-  margin-top: 4px;
+  margin-top: 3px;
   font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--terracotta);
 }
 
@@ -236,20 +428,21 @@ body {
 }
 
 .result-desc {
-  margin-top: 3px;
+  margin-top: 2px;
   font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
   font-size: 13px;
-  letter-spacing: 0.05em;
-  color: var(--ink-soft);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ink);
   text-wrap: balance;
 }
 
-/* Prompt pill positioned cleanly above the 3-circle dock inside stage-wrap */
+/* Prompt pill */
 .prompt-bar {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 126px;
+  bottom: 122px;
   z-index: 15;
   display: flex;
   justify-content: center;
@@ -266,7 +459,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 6.5px 15px;
+  padding: 6px 15px;
   border-radius: 999px;
   background: rgba(255, 251, 242, 0.9);
   border: 1.8px solid rgba(54, 32, 22, 0.48);
@@ -306,14 +499,14 @@ body {
   50% { transform: scale(1.38); opacity: 1; }
 }
 
-/* Style A signature 3-circle bottom style dock (sits cleanly with generous 16px buffer above the ad banner) */
+/* Bottom 3-circle style dock */
 .style-dock {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 25;
-  padding: 6px 18px 16px;
+  padding: 6px 18px 14px;
   display: flex;
   justify-content: center;
   pointer-events: none;
@@ -346,8 +539,8 @@ body {
 
 .dock-circle {
   position: relative;
-  width: 74px;
-  height: 74px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   background: var(--paper-card);
   border: 2.4px solid var(--ink);
@@ -372,8 +565,8 @@ body {
 }
 
 .dock-preview {
-  width: 62px;
-  height: 62px;
+  width: 60px;
+  height: 60px;
   display: block;
 }
 
@@ -389,7 +582,7 @@ body {
   color: var(--terracotta);
 }
 
-/* Dedicated Bottom Banner Ad Safe Zone (strictly separated from interactive controls to avoid accidental clicks) */
+/* Dedicated Bottom Banner Ad Safe Zone */
 .ad-banner-slot {
   position: relative;
   z-index: 30;
@@ -404,7 +597,6 @@ body {
   justify-content: center;
 }
 
-/* When native AdMob banner overlays on Android/iOS, hide the web placeholder text */
 .ad-banner-slot.is-native-ad .ad-web-preview {
   display: none;
 }
@@ -443,12 +635,263 @@ body {
   text-overflow: ellipsis;
 }
 
+/* ========================================================
+ * Photo Frame Editor Modal (Style A Hand-Drawn Dialog)
+ * ======================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(42, 24, 16, 0.48);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  opacity: 1;
+  transition: opacity 0.22s ease;
+}
+
+.modal-backdrop.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.frame-modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  width: min(90vw, 360px);
+  max-height: 90dvh;
+  overflow-y: auto;
+  transform: translate(-50%, -50%) scale(1);
+  background: var(--paper-card);
+  border: 2.5px solid var(--ink);
+  border-radius: 22px;
+  padding: 18px 20px 18px;
+  box-shadow: 5px 7px 0 rgba(54, 32, 22, 0.24);
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  opacity: 1;
+  transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.frame-modal.hidden {
+  opacity: 0;
+  transform: translate(-50%, -46%) scale(0.94);
+  pointer-events: none;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.modal-header h2 {
+  font-family: "Noto Serif TC", "BiauKai", "Microsoft JhengHei", serif;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+}
+
+.modal-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--ink);
+  background: #f4eadc;
+  color: var(--ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.modal-preview-area {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.modal-sandalwood-preview {
+  width: 122px;
+  height: 148px;
+  padding: 8px;
+  border-radius: 10px;
+  border: 2.6px solid var(--ink);
+  background: linear-gradient(155deg, #743920 0%, #4e2314 55%, #3c190d 100%);
+  box-shadow:
+    3px 5px 0 rgba(54, 32, 22, 0.18),
+    inset 0 0 0 2px rgba(222, 176, 98, 0.68);
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-frame-mat {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  border-radius: 4px;
+  border: 1.6px solid var(--ink);
+  background: linear-gradient(180deg, #fffaf0 0%, #f5e6cf 100%);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.modal-default-preview {
+  padding: 6px;
+  font-family: "Noto Serif TC", "BiauKai", "Microsoft JhengHei", serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  color: var(--ink);
+  text-align: center;
+}
+
+.modal-nameplate-preview {
+  width: 100%;
+  margin-top: 5px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f3d296 0%, #d5a14d 100%);
+  border: 1.4px solid var(--ink);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.modal-field {
+  margin-bottom: 12px;
+}
+
+.modal-field label {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+}
+
+.modal-field input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 2px solid var(--ink);
+  background: #fffdf9;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.modal-field input:focus {
+  border-color: var(--terracotta);
+  box-shadow: 0 0 0 3px rgba(200, 88, 56, 0.16);
+}
+
+.modal-photo-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.modal-photo-actions .modal-btn {
+  flex: 1;
+}
+
+.modal-privacy-note {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  margin-bottom: 14px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.modal-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.modal-btn:active {
+  transform: scale(0.96);
+}
+
+.modal-btn-primary {
+  background: #c55d40;
+  color: #fff8ee;
+  box-shadow: 2px 3px 0 rgba(54, 32, 22, 0.2);
+}
+
+.modal-btn-secondary {
+  background: #f5e8d5;
+  color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(54, 32, 22, 0.14);
+}
+
+.modal-btn-ghost {
+  background: transparent;
+  border-color: rgba(54, 32, 22, 0.35);
+  color: var(--ink-soft);
+}
+
 .hidden {
   display: none !important;
 }
 
-.result-card.hidden {
+.result-card.hidden,
+.modal-backdrop.hidden,
+.frame-modal.hidden {
   display: block !important;
+}
+
+@media (max-height: 730px) {
+  .altar-scene {
+    width: min(260px, 70vw);
+  }
+  .sandalwood-frame {
+    width: 102px;
+    height: 122px;
+  }
+  .censer-wrap,
+  .censer-svg {
+    width: 80px;
+    height: 88px;
+  }
+  .altar-table-svg {
+    height: 42px;
+  }
+  .result-card {
+    top: calc(214px + var(--safe-top));
+  }
 }
 
 @media (max-width: 370px) {
@@ -456,11 +899,15 @@ body {
     gap: 14px;
   }
   .dock-circle {
-    width: 68px;
-    height: 68px;
+    width: 66px;
+    height: 66px;
   }
   .dock-preview {
-    width: 56px;
-    height: 56px;
+    width: 54px;
+    height: 54px;
+  }
+  .ink-pill-btn {
+    padding: 0 9px;
+    font-size: 11.5px;
   }
 }

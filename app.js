@@ -1,12 +1,17 @@
 /**
- * Main interactive controller for 誠心擲筊 (Style A: 台味手繪插畫風)
- * - Press & hold anywhere on the stage to shake the cupped hands continuously; release to throw!
- * - Instant 1-tap switching between 3 high-contrast items at the bottom dock:
- *   傳統紅木筊 / 10元硬幣 / 藍白拖
+ * Main interactive controller for 超自然神器 (Style A: 台味手繪插畫風)
+ * - Press & hold anywhere on stage to clasp hands shut & shake; release to burst open & throw!
+ * - Interactive sandalwood photo frame on altar table (upload local photo + custom name, default "神明").
+ * - Independent Sound & Vibration (Haptics) toggles with localStorage persistence.
+ * - Dynamic result copy using the custom frame name (e.g. "神明不允" -> "爺爺不允").
  */
 (() => {
   const STORAGE_KEY = 'godtoldyou_item_style_v2';
   const SOUND_KEY = 'godtoldyou_sound_v1';
+  const HAPTIC_KEY = 'godtoldyou_haptic_v1';
+  const TARGET_NAME_KEY = 'godtoldyou_target_name_v1';
+  const TARGET_PHOTO_KEY = 'godtoldyou_target_photo_v1';
+  const DEFAULT_TARGET_NAME = '神明';
 
   const canvas = document.getElementById('stage-canvas');
   const ctx = canvas.getContext('2d');
@@ -25,6 +30,30 @@
   const soundIconOff = document.getElementById('sound-icon-off');
   const soundLabel = document.getElementById('sound-label');
 
+  const hapticToggle = document.getElementById('haptic-toggle');
+  const hapticIconOn = document.getElementById('haptic-icon-on');
+  const hapticIconOff = document.getElementById('haptic-icon-off');
+  const hapticLabel = document.getElementById('haptic-label');
+
+  // Altar photo frame & modal elements
+  const altarFrameBtn = document.getElementById('altar-frame-btn');
+  const altarPhotoImg = document.getElementById('altar-photo-img');
+  const altarDefaultText = document.getElementById('altar-default-text');
+  const altarNameplate = document.getElementById('altar-nameplate');
+
+  const frameModalBackdrop = document.getElementById('frame-modal-backdrop');
+  const frameModal = document.getElementById('frame-modal');
+  const frameModalClose = document.getElementById('frame-modal-close');
+  const modalPhotoPreview = document.getElementById('modal-photo-preview');
+  const modalDefaultPreview = document.getElementById('modal-default-preview');
+  const modalNameplatePreview = document.getElementById('modal-nameplate-preview');
+  const targetNameInput = document.getElementById('target-name-input');
+  const photoFileInput = document.getElementById('photo-file-input');
+  const uploadPhotoBtn = document.getElementById('upload-photo-btn');
+  const clearPhotoBtn = document.getElementById('clear-photo-btn');
+  const resetFrameBtn = document.getElementById('reset-frame-btn');
+  const saveFrameBtn = document.getElementById('save-frame-btn');
+
   const styles = window.JIAOBEI_STYLES;
   const outcomeMeta = window.OUTCOME_META;
   const audio = new window.JiaobeiAudio();
@@ -34,7 +63,15 @@
 
   let currentStyle = styles.find((s) => s.id === localStorage.getItem(STORAGE_KEY)) || styles[0];
   let soundEnabled = localStorage.getItem(SOUND_KEY) !== 'false';
+  let hapticEnabled = localStorage.getItem(HAPTIC_KEY) !== 'false';
+  let targetName = (localStorage.getItem(TARGET_NAME_KEY) || '').trim() || DEFAULT_TARGET_NAME;
+  let targetPhoto = localStorage.getItem(TARGET_PHOTO_KEY) || '';
   audio.setEnabled(soundEnabled);
+
+  // Modal draft state
+  let modalOpen = false;
+  let draftName = targetName;
+  let draftPhoto = targetPhoto;
 
   let viewW = window.innerWidth;
   let viewH = window.innerHeight;
@@ -47,7 +84,9 @@
   let lastRattleTime = 0;
   let settledTime = 0;
   let settledOutcome = null;
+  let currentDescTemplate = '';
   let resultShown = false;
+  const lastDescIndexMap = {};
 
   const handState = {
     visibility: 1,
@@ -76,7 +115,7 @@
       vYaw: 0,
       flip: index === 0 ? Math.PI : 0,
       vFlip: 0,
-      targetFace: 'flat', // 'flat' | 'convex' | 'standing'
+      targetFace: 'flat',
       standing: false,
       bounces: 0,
       settled: false,
@@ -86,6 +125,7 @@
   }
 
   function triggerHaptic(style = 'LIGHT') {
+    if (!hapticEnabled) return;
     const capHaptics = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
     if (capHaptics && typeof capHaptics.impact === 'function') {
       capHaptics.impact({ style }).catch(() => {});
@@ -94,6 +134,11 @@
     if (navigator.vibrate) {
       navigator.vibrate(style === 'MEDIUM' ? [16, 26, 12] : 10);
     }
+  }
+
+  function formatOutcomeDesc(template) {
+    const safeName = targetName || DEFAULT_TARGET_NAME;
+    return template.replace(/\{name\}/g, safeName);
   }
 
   function resize() {
@@ -105,7 +150,7 @@
     canvas.height = Math.round(viewH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    unitScale = Math.max(0.74, Math.min(1.14, Math.min(viewW / 410, viewH / 730)));
+    unitScale = Math.max(0.70, Math.min(1.10, Math.min(viewW / 425, viewH / 760)));
 
     if (appState === 'idle' || appState === 'holding') {
       syncPiecesToHands(0);
@@ -116,8 +161,8 @@
 
   function clampPiecesInView() {
     const padX = 76 * unitScale;
-    const minY = Math.max(196, viewH * 0.28);
-    const maxY = viewH - 208;
+    const minY = Math.max(362, viewH * 0.47);
+    const maxY = viewH - 196;
     for (const p of pieces) {
       p.x = Math.max(padX, Math.min(viewW - padX, p.x));
       p.y = Math.max(minY, Math.min(maxY, p.y));
@@ -126,8 +171,7 @@
 
   function syncPiecesToHands(time) {
     const cx = viewW * 0.5 + handState.shakeX;
-    const palmY = viewH * 0.535 + handState.offsetY + handState.shakeY - 4 * unitScale;
-    // As hands clasp shut (clasp -> 1), pull pieces snugly inward into the closed hollow cavity
+    const palmY = viewH * 0.605 + handState.offsetY + handState.shakeY - 4 * unitScale;
     const sep = currentStyle.physics.inHandSep * (1 - handState.clasp * 0.72) * unitScale;
 
     for (let i = 0; i < 2; i++) {
@@ -148,7 +192,6 @@
         p.yaw = side * 0.1 + microYaw;
         p.flip = i === 0 ? 0 : Math.PI;
       } else {
-        // Match the exact symmetrical inward tilt inside the palms from Style A reference!
         p.yaw = side * (1.22 - handState.clasp * 0.25) + microYaw;
         p.flip = i === 0 ? Math.PI : 0;
       }
@@ -161,7 +204,6 @@
   }
 
   function rollOutcomeTargets() {
-    // Authentic probabilities (~50% 聖筊, ~25% 笑筊, ~24.5% 陰筊, 0.5% 奇蹟立筊)
     const isLi = Math.random() < 0.005;
     if (isLi) {
       const standIdx = Math.random() < 0.5 ? 0 : 1;
@@ -178,6 +220,7 @@
   }
 
   function startHolding(pointerId) {
+    if (modalOpen) return;
     if (appState === 'throwing') return;
 
     audio.ensureContext();
@@ -214,7 +257,6 @@
     resultShown = false;
     settledTime = 0;
 
-    // Immediately begin snapping the clasped hands open on release!
     handState.clasp = Math.min(handState.clasp, 0.42);
     handState.openAmount = 0.28;
     handState.visibility = 1;
@@ -225,23 +267,23 @@
 
     triggerHaptic('MEDIUM');
 
-    // Well-framed landing zone between the top result card and bottom prompt/dock
+    // Landing zone cleanly below the enlarged altar table & shifted result card, above prompt & dock
     const centerX = viewW * 0.5;
-    const centerY = viewH * 0.47;
+    const centerY = Math.max(444, viewH * 0.59);
     const spreadX = Math.min(viewW * 0.22, 92 * unitScale);
-    const spreadY = Math.min(viewH * 0.06, 32 * unitScale);
+    const spreadY = Math.min(viewH * 0.04, 22 * unitScale);
     const leftFirst = Math.random() < 0.5 ? -1 : 1;
 
     for (let i = 0; i < 2; i++) {
       const p = pieces[i];
       const side = (i === 0 ? -1 : 1) * leftFirst;
       const targetX = centerX + side * (spreadX * (0.72 + Math.random() * 0.45));
-      const targetY = centerY + (Math.random() - 0.5) * spreadY * 2 + (i === 0 ? -10 : 10) * unitScale;
+      const targetY = centerY + (Math.random() - 0.5) * spreadY * 2 + (i === 0 ? -8 : 8) * unitScale;
 
       const flightT = 0.54 + charge * 0.15 + Math.random() * 0.07;
       p.vx = (targetX - p.x) / (flightT * 1.45);
       p.vy = (targetY - p.y) / (flightT * 1.45);
-      p.vz = (520 + charge * 210 + Math.random() * 85) * unitScale;
+      p.vz = (500 + charge * 200 + Math.random() * 80) * unitScale;
       p.z = 18 * unitScale;
       p.vYaw = (Math.random() < 0.5 ? -1 : 1) * (2.6 + Math.random() * 3.8 + charge * 1.8) * phys.spinMult;
       p.vFlip = (Math.random() < 0.5 ? -1 : 1) * (10.2 + Math.random() * 6.0 + charge * 3.0) * phys.spinMult;
@@ -252,14 +294,32 @@
     }
   }
 
+  function pickOutcomeDescTemplate(style, outcomeKey) {
+    const itemCopy = style.outcomes[outcomeKey] || style.outcomes.sheng;
+    const pool = Array.isArray(itemCopy.descs) && itemCopy.descs.length > 0
+      ? itemCopy.descs
+      : [itemCopy.desc || '{name}已回應'];
+
+    const mapKey = `${style.id}_${outcomeKey}`;
+    const prevIdx = lastDescIndexMap[mapKey];
+    let idx = Math.floor(Math.random() * pool.length);
+    if (pool.length > 1 && idx === prevIdx) {
+      idx = (idx + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length;
+    }
+    lastDescIndexMap[mapKey] = idx;
+    return pool[idx];
+  }
+
   function showResultCard(outcomeKey) {
     const meta = outcomeMeta[outcomeKey] || outcomeMeta.sheng;
     const itemCopy = currentStyle.outcomes[outcomeKey] || currentStyle.outcomes.sheng;
+    currentDescTemplate = pickOutcomeDescTemplate(currentStyle, outcomeKey);
+
     resultCard.dataset.outcome = meta.key;
     resultStamp.textContent = meta.stamp;
     resultTitle.textContent = meta.title;
     resultFaces.textContent = itemCopy.faces;
-    resultDesc.textContent = itemCopy.desc;
+    resultDesc.textContent = formatOutcomeDesc(currentDescTemplate);
     resultCard.classList.remove('hidden');
 
     promptBar.classList.remove('is-faded');
@@ -272,7 +332,7 @@
     const itemCopy = currentStyle.outcomes[settledOutcome];
     if (itemCopy) {
       resultFaces.textContent = itemCopy.faces;
-      resultDesc.textContent = itemCopy.desc;
+      resultDesc.textContent = formatOutcomeDesc(currentDescTemplate || pickOutcomeDescTemplate(currentStyle, settledOutcome));
     }
   }
 
@@ -285,7 +345,7 @@
 
     if (appState === 'idle') {
       handState.visibility += (1 - handState.visibility) * Math.min(1, dt * 8);
-      handState.offsetY += (Math.sin(time * 2.2) * 4.5 * unitScale - handState.offsetY) * Math.min(1, dt * 7);
+      handState.offsetY += (Math.sin(time * 2.2) * 4.2 * unitScale - handState.offsetY) * Math.min(1, dt * 7);
       handState.openAmount += (0 - handState.openAmount) * Math.min(1, dt * 9);
       handState.clasp += (0 - handState.clasp) * Math.min(1, dt * 9);
       handState.shakeIntensity += (0 - handState.shakeIntensity) * Math.min(1, dt * 12);
@@ -302,14 +362,12 @@
       const energy = 0.56 + Math.min(0.44, holdDuration * 0.26);
 
       handState.visibility += (1 - handState.visibility) * Math.min(1, dt * 14);
-      handState.offsetY += (-18 * unitScale - handState.offsetY) * Math.min(1, dt * 11);
+      handState.offsetY += (-14 * unitScale - handState.offsetY) * Math.min(1, dt * 11);
       handState.openAmount += (0 - handState.openAmount) * Math.min(1, dt * 16);
-      // Swiftly clasp hands shut over the items (合掌蓋住)
       handState.clasp += (1 - handState.clasp) * Math.min(1, dt * 17);
       handState.shakeIntensity = ramp * energy;
 
-      // Multi-axis energetic tremor while clasped hands shake
-      const amp = (8.2 + energy * 6.8) * unitScale * ramp;
+      const amp = (8.0 + energy * 6.5) * unitScale * ramp;
       handState.shakeX =
         (Math.sin(time * 44) * 0.65 + Math.sin(time * 69 + 1.1) * 0.35) * amp;
       handState.shakeY =
@@ -329,28 +387,25 @@
     }
 
     if (appState === 'throwing') {
-      // Hands burst OPEN wide outward as items launch out, then glide cleanly out of frame
       handState.shakeIntensity *= 0.78;
       handState.shakeX *= 0.78;
       handState.shakeY *= 0.78;
       handState.shakeRot *= 0.78;
       handState.clasp += (0 - handState.clasp) * Math.min(1, dt * 22);
       handState.openAmount += (1 - handState.openAmount) * Math.min(1, dt * 16);
-      // Let hands stay visible while popping open, then sweep smoothly downward
       if (handState.openAmount > 0.62) {
         handState.offsetY += (230 * unitScale - handState.offsetY) * Math.min(1, dt * 5.0);
         handState.visibility = Math.max(0, handState.visibility - dt * 2.8);
       } else {
-        handState.offsetY += (-34 * unitScale - handState.offsetY) * Math.min(1, dt * 10);
+        handState.offsetY += (-28 * unitScale - handState.offsetY) * Math.min(1, dt * 10);
       }
 
       const phys = currentStyle.physics;
       const gravity = 1880 * unitScale;
       const padX = 76 * unitScale;
-      const minY = Math.max(204, viewH * 0.28);
-      const maxY = viewH - 216;
+      const minY = Math.max(362, viewH * 0.47);
+      const maxY = viewH - 196;
 
-      // Keep the two pieces cleanly separated so both front/back faces are unobstructed
       const dx = pieces[1].x - pieces[0].x;
       const dy = pieces[1].y - pieces[0].y;
       const dist = Math.hypot(dx, dy) || 1;
@@ -420,7 +475,6 @@
             p.vFlip = 0;
             p.settled = true;
 
-            // Keep coin upright-readable (`10` and portrait right-side-up-ish!) when settled
             if (currentStyle.id === 'coin') {
               p.yaw = (Math.random() - 0.5) * 0.45;
             }
@@ -501,7 +555,6 @@
 
     if (drawInHands) {
       renderer.drawHandsBack(ctx, handState, viewW, viewH, unitScale);
-      // Items tuck completely inside and hide once hands clasp shut (合掌蓋住)
       const itemAlpha = Math.max(0, Math.min(1, 1 - Math.max(0, (handState.clasp - 0.25) / 0.35)));
       const itemShrink = 1 - handState.clasp * 0.22;
       if (itemAlpha > 0.01) {
@@ -514,7 +567,6 @@
       }
       renderer.drawHandsFront(ctx, handState, viewW, viewH, unitScale);
     } else {
-      // Draw opening hands behind launching pieces so items visibly burst out from the opening palms!
       if (handState.visibility > 0.01) {
         renderer.drawHandsBack(ctx, handState, viewW, viewH, unitScale);
       }
@@ -547,10 +599,11 @@
     requestAnimationFrame(frame);
   }
 
-  // Pointer press-and-hold interaction
+  // Pointer press-and-hold interaction (ignores altar frame & bottom dock buttons)
   stageWrap.addEventListener('pointerdown', (e) => {
+    if (modalOpen) return;
     if (e.button !== 0 && e.pointerType === 'mouse') return;
-    if (e.target && e.target.closest('.style-dock')) return;
+    if (e.target && (e.target.closest('.style-dock') || e.target.closest('.altar-scene'))) return;
     if (appState === 'throwing') return;
     if (appState === 'settled' && settledTime < 0.24) return;
 
@@ -576,8 +629,12 @@
     }
   });
 
-  // Keyboard support: hold Space/Enter to shake, release to throw
+  // Keyboard support
   window.addEventListener('keydown', (e) => {
+    if (modalOpen) {
+      if (e.key === 'Escape') closeFrameModal();
+      return;
+    }
     if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
       e.preventDefault();
       if (appState === 'idle' || (appState === 'settled' && settledTime >= 0.24)) {
@@ -587,13 +644,173 @@
   });
 
   window.addEventListener('keyup', (e) => {
+    if (modalOpen) return;
     if ((e.code === 'Space' || e.code === 'Enter') && appState === 'holding') {
       e.preventDefault();
       releaseToThrow();
     }
   });
 
+  // ========================================================
+  // Altar Photo Frame & Name Customization
+  // ========================================================
+  function renderAltarFrameUI() {
+    const displayName = targetName || DEFAULT_TARGET_NAME;
+    if (targetPhoto) {
+      altarPhotoImg.src = targetPhoto;
+      altarPhotoImg.classList.remove('hidden');
+      altarDefaultText.classList.add('hidden');
+      altarNameplate.textContent = displayName;
+      altarNameplate.classList.remove('hidden');
+    } else {
+      altarPhotoImg.removeAttribute('src');
+      altarPhotoImg.classList.add('hidden');
+      altarDefaultText.textContent = displayName;
+      altarDefaultText.classList.remove('hidden');
+      altarNameplate.classList.add('hidden');
+    }
+    refreshResultCardCopy();
+  }
+
+  function renderModalPreview() {
+    const previewName = (draftName || '').trim() || DEFAULT_TARGET_NAME;
+    if (draftPhoto) {
+      modalPhotoPreview.src = draftPhoto;
+      modalPhotoPreview.classList.remove('hidden');
+      modalDefaultPreview.classList.add('hidden');
+      modalNameplatePreview.textContent = previewName;
+      modalNameplatePreview.classList.remove('hidden');
+      clearPhotoBtn.classList.remove('hidden');
+    } else {
+      modalPhotoPreview.removeAttribute('src');
+      modalPhotoPreview.classList.add('hidden');
+      modalDefaultPreview.textContent = previewName;
+      modalDefaultPreview.classList.remove('hidden');
+      modalNameplatePreview.classList.add('hidden');
+      clearPhotoBtn.classList.add('hidden');
+    }
+  }
+
+  function openFrameModal() {
+    if (appState === 'holding') {
+      activePointerId = null;
+      appState = 'idle';
+      stageWrap.classList.remove('is-holding');
+    }
+    modalOpen = true;
+    draftName = targetName;
+    draftPhoto = targetPhoto;
+    targetNameInput.value = targetName;
+    renderModalPreview();
+    frameModalBackdrop.classList.remove('hidden');
+    frameModal.classList.remove('hidden');
+    frameModalBackdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeFrameModal() {
+    modalOpen = false;
+    frameModalBackdrop.classList.add('hidden');
+    frameModal.classList.add('hidden');
+    frameModalBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function compressPhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('image decode failed'));
+        img.onload = () => {
+          // Center-crop and scale cleanly to 320x380 JPEG (~20-35KB) for fast reliable localStorage persistence
+          const outW = 320;
+          const outH = 380;
+          const off = document.createElement('canvas');
+          off.width = outW;
+          off.height = outH;
+          const octx = off.getContext('2d');
+
+          const srcRatio = img.width / img.height;
+          const dstRatio = outW / outH;
+          let sx = 0, sy = 0, sw = img.width, sh = img.height;
+          if (srcRatio > dstRatio) {
+            sw = img.height * dstRatio;
+            sx = (img.width - sw) * 0.5;
+          } else {
+            sh = img.width / dstRatio;
+            sy = (img.height - sh) * 0.5;
+          }
+          octx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+          resolve(off.toDataURL('image/jpeg', 0.84));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  altarFrameBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openFrameModal();
+  });
+
+  frameModalClose.addEventListener('click', closeFrameModal);
+  frameModalBackdrop.addEventListener('click', closeFrameModal);
+
+  targetNameInput.addEventListener('input', () => {
+    draftName = targetNameInput.value;
+    renderModalPreview();
+  });
+
+  uploadPhotoBtn.addEventListener('click', () => {
+    photoFileInput.value = '';
+    photoFileInput.click();
+  });
+
+  photoFileInput.addEventListener('change', async () => {
+    const file = photoFileInput.files && photoFileInput.files[0];
+    if (!file) return;
+    try {
+      draftPhoto = await compressPhotoFile(file);
+      renderModalPreview();
+    } catch (_) {
+      alert('無法讀取這張圖片，請換一張 JPG 或 PNG 照片試試看！');
+    }
+  });
+
+  clearPhotoBtn.addEventListener('click', () => {
+    draftPhoto = '';
+    renderModalPreview();
+  });
+
+  resetFrameBtn.addEventListener('click', () => {
+    draftName = DEFAULT_TARGET_NAME;
+    draftPhoto = '';
+    targetNameInput.value = DEFAULT_TARGET_NAME;
+    renderModalPreview();
+  });
+
+  saveFrameBtn.addEventListener('click', () => {
+    targetName = (draftName || '').trim() || DEFAULT_TARGET_NAME;
+    targetPhoto = draftPhoto || '';
+    try {
+      localStorage.setItem(TARGET_NAME_KEY, targetName);
+      if (targetPhoto) {
+        localStorage.setItem(TARGET_PHOTO_KEY, targetPhoto);
+      } else {
+        localStorage.removeItem(TARGET_PHOTO_KEY);
+      }
+    } catch (_) {
+      // If storage quota is tight, still apply in memory for current session
+    }
+    renderAltarFrameUI();
+    closeFrameModal();
+    triggerHaptic('LIGHT');
+  });
+
+  // ========================================================
   // Bottom 3-circle style switcher dock
+  // ========================================================
   function applyStyle(style, playPreviewSound = false) {
     currentStyle = style;
     localStorage.setItem(STORAGE_KEY, style.id);
@@ -606,7 +823,6 @@
     });
 
     if (appState === 'settled') {
-      // Return smoothly to open cupped hands holding the newly chosen item!
       appState = 'idle';
       settledOutcome = null;
       resultShown = false;
@@ -671,13 +887,23 @@
     });
   }
 
-  // Sound toggle
+  // ========================================================
+  // Sound & Vibration Toggles
+  // ========================================================
   function updateSoundUI() {
     soundIconOn.classList.toggle('hidden', !soundEnabled);
     soundIconOff.classList.toggle('hidden', soundEnabled);
     soundLabel.textContent = soundEnabled ? '音效' : '靜音';
     soundToggle.classList.toggle('is-muted', !soundEnabled);
     soundToggle.setAttribute('aria-pressed', String(soundEnabled));
+  }
+
+  function updateHapticUI() {
+    hapticIconOn.classList.toggle('hidden', !hapticEnabled);
+    hapticIconOff.classList.toggle('hidden', hapticEnabled);
+    hapticLabel.textContent = hapticEnabled ? '震動' : '無震';
+    hapticToggle.classList.toggle('is-muted', !hapticEnabled);
+    hapticToggle.setAttribute('aria-pressed', String(hapticEnabled));
   }
 
   soundToggle.addEventListener('click', (e) => {
@@ -692,10 +918,22 @@
     }
   });
 
+  hapticToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    hapticEnabled = !hapticEnabled;
+    localStorage.setItem(HAPTIC_KEY, String(hapticEnabled));
+    updateHapticUI();
+    if (hapticEnabled) {
+      triggerHaptic('MEDIUM');
+    }
+  });
+
   // Init
   buildStyleDock();
   applyStyle(currentStyle, false);
   updateSoundUI();
+  updateHapticUI();
+  renderAltarFrameUI();
   resize();
   render(0);
   window.addEventListener('resize', resize);

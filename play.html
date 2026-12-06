@@ -6,26 +6,38 @@
   <meta name="theme-color" content="#fbf6ec" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>神明溝通小工具</title>
+  <title>超自然神器</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Top hand-drawn header -->
+    <!-- Top hand-drawn header: App Title + Vibration & Sound toggles side by side -->
     <header class="top-bar">
-      <div class="top-spacer" aria-hidden="true"></div>
-      <div class="brand-center">
-        <h1>神明溝通小工具</h1>
+      <div class="brand-left">
+        <h1>超自然神器</h1>
       </div>
       <div class="top-actions">
+        <button id="haptic-toggle" class="ink-pill-btn" type="button" aria-label="切換震動" title="切換震動">
+          <svg id="haptic-icon-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="4" width="10" height="16" rx="2"></rect>
+            <path d="M3 8.5v7"></path>
+            <path d="M21 8.5v7"></path>
+          </svg>
+          <svg id="haptic-icon-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="4" width="10" height="16" rx="2"></rect>
+            <line x1="3" y1="3" x2="21" y2="21"></line>
+          </svg>
+          <span id="haptic-label">震動</span>
+        </button>
+
         <button id="sound-toggle" class="ink-pill-btn" type="button" aria-label="切換音效" title="切換音效">
-          <svg id="sound-icon-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
           </svg>
-          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <line x1="23" y1="9" x2="17" y2="15"></line>
             <line x1="17" y1="9" x2="23" y2="15"></line>
@@ -39,13 +51,111 @@
     <main id="stage-wrap" class="stage-wrap" role="application" aria-label="按住螢幕搖動雙手，放開即可擲出">
       <canvas id="stage-canvas"></canvas>
 
-      <!-- Result stamp card -->
+      <!-- Hand-drawn Altar Table Scene (供桌 + 檀木相框 + 冒煙香爐) positioned in the upper red-box zone -->
+      <section id="altar-scene" class="altar-scene" aria-label="供桌與對象相框">
+        <div class="altar-items-row">
+          <!-- Interactive Sandalwood Photo Frame (檀木相框) -->
+          <button id="altar-frame-btn" class="sandalwood-frame" type="button" aria-label="點擊更換相框照片與名稱" title="點擊編輯相框照片與名稱">
+            <span class="frame-edit-badge" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+              </svg>
+            </span>
+            <span class="frame-inner-mat">
+              <img id="altar-photo-img" class="altar-photo-img hidden" alt="相框照片" />
+              <span id="altar-default-text" class="altar-default-text">神明</span>
+            </span>
+            <span id="altar-nameplate" class="altar-nameplate hidden">神明</span>
+          </button>
+
+          <!-- Hand-drawn Bronze Incense Burner (香爐 + 三炷清香 + 裊裊青煙) -->
+          <div class="censer-wrap" aria-hidden="true">
+            <svg class="censer-svg" viewBox="0 0 88 94" width="76" height="82">
+              <!-- Animated gentle incense smoke wisps -->
+              <path class="smoke-wisp smoke-1" d="M36 44 C31 33, 41 24, 34 12 C32 8, 35 5, 38 3" fill="none" stroke="#a69586" stroke-width="2.2" stroke-linecap="round" />
+              <path class="smoke-wisp smoke-2" d="M44 42 C49 30, 39 22, 46 10 C48 6, 45 4, 42 2" fill="none" stroke="#b3a192" stroke-width="2.0" stroke-linecap="round" />
+              <path class="smoke-wisp smoke-3" d="M52 44 C56 35, 48 27, 54 15" fill="none" stroke="#bca998" stroke-width="1.8" stroke-linecap="round" />
+
+              <!-- Three incense sticks -->
+              <line x1="37" y1="59" x2="34" y2="41" stroke="#8a5632" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="44" y1="58" x2="44" y2="38" stroke="#8a5632" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="51" y1="59" x2="54" y2="41" stroke="#8a5632" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Glowing ember tips -->
+              <circle cx="34" cy="40.5" r="2.2" fill="#e64a2e" />
+              <circle cx="44" cy="37.5" r="2.3" fill="#eb5334" />
+              <circle cx="54" cy="40.5" r="2.2" fill="#e64a2e" />
+
+              <!-- Censer cast shadow on tabletop -->
+              <ellipse cx="44" cy="87" rx="28" ry="5.5" fill="rgba(54, 32, 22, 0.22)" />
+
+              <!-- Censer feet -->
+              <path d="M26 78 L22 86 Q26 88 30 85 L32 79 Z" fill="#8f5d2b" stroke="#362016" stroke-width="2.1" stroke-linejoin="round" />
+              <path d="M62 78 L66 86 Q62 88 58 85 L56 79 Z" fill="#8f5d2b" stroke="#362016" stroke-width="2.1" stroke-linejoin="round" />
+              <path d="M40 80 L41 88 Q44 90 47 88 L48 80 Z" fill="#a26c34" stroke="#362016" stroke-width="2.1" stroke-linejoin="round" />
+
+              <!-- Twin curved handles (雙耳) -->
+              <path d="M21 63 C11 60, 11 73, 21 72" fill="none" stroke="#362016" stroke-width="5.2" stroke-linecap="round" />
+              <path d="M21 63 C11 60, 11 73, 21 72" fill="none" stroke="#c88d45" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M67 63 C77 60, 77 73, 67 72" fill="none" stroke="#362016" stroke-width="5.2" stroke-linecap="round" />
+              <path d="M67 63 C77 60, 77 73, 67 72" fill="none" stroke="#c88d45" stroke-width="2.4" stroke-linecap="round" />
+
+              <!-- Plump bronze censer bowl -->
+              <defs>
+                <linearGradient id="censerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e5b368" />
+                  <stop offset="52%" stop-color="#c3843c" />
+                  <stop offset="100%" stop-color="#875021" />
+                </linearGradient>
+              </defs>
+              <path d="M20 59 C17 75, 27 83, 44 83 C61 83, 71 75, 68 59 Z" fill="url(#censerGrad)" stroke="#362016" stroke-width="2.3" stroke-linejoin="round" />
+
+              <!-- Ash bed oval inside rim -->
+              <ellipse cx="44" cy="59" rx="24" ry="5.5" fill="#d9cbb9" stroke="#362016" stroke-width="2.2" />
+              <ellipse cx="44" cy="59.5" rx="18" ry="3.2" fill="#c7b6a1" />
+
+              <!-- Subtle bronze highlight & center embossed emblem -->
+              <path d="M26 67 Q30 75 36 77" fill="none" stroke="rgba(255, 240, 206, 0.55)" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="44" cy="71.5" r="4.2" fill="none" stroke="#5b3416" stroke-width="1.6" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Hand-drawn Taiwanese Sandalwood Altar Table (供桌) -->
+        <svg class="altar-table-svg" viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="tableTopGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#a25a37" />
+              <stop offset="100%" stop-color="#763a20" />
+            </linearGradient>
+            <linearGradient id="tableFrontGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#6c341d" />
+              <stop offset="100%" stop-color="#4b2212" />
+            </linearGradient>
+          </defs>
+          <!-- Soft grounded shadow beneath the altar table -->
+          <ellipse cx="120" cy="39" rx="108" ry="4.5" fill="rgba(78, 44, 24, 0.18)" />
+          <!-- Table legs -->
+          <rect x="24" y="21" width="13" height="18" rx="2" fill="#4f2414" stroke="#362016" stroke-width="2.2" />
+          <rect x="203" y="21" width="13" height="18" rx="2" fill="#4f2414" stroke="#362016" stroke-width="2.2" />
+          <!-- Decorative apron skirt -->
+          <path d="M35 21 H205 V31 Q190 27 174 31 H66 Q50 27 35 31 Z" fill="url(#tableFrontGrad)" stroke="#362016" stroke-width="2.1" stroke-linejoin="round" />
+          <!-- Gold filigree accent line on table apron -->
+          <line x1="48" y1="25.5" x2="192" y2="25.5" stroke="rgba(232, 188, 114, 0.55)" stroke-width="1.4" stroke-dasharray="10 6" stroke-linecap="round" />
+          <!-- Traditional slightly upturned altar tabletop (翹頭案桌面) -->
+          <path d="M6 12 Q6 6 14 7 L22 10 H218 L226 7 Q234 6 234 12 L228 21 H12 Z" fill="url(#tableTopGrad)" stroke="#362016" stroke-width="2.4" stroke-linejoin="round" />
+          <!-- Tabletop sheen highlight -->
+          <line x1="22" y1="13" x2="218" y2="13" stroke="rgba(255, 224, 192, 0.32)" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </section>
+
+      <!-- Result stamp card (positioned cleanly BELOW the altar table so the photo frame stays visible!) -->
       <section id="result-card" class="result-card hidden" aria-live="polite">
         <div class="result-badge-row">
           <span id="result-stamp" class="result-stamp">吉</span>
           <h2 id="result-title" class="result-title">聖筊</h2>
         </div>
-        <p id="result-faces" class="result-faces">一正一反（一平一凸）</p>
+        <p id="result-faces" class="result-faces">一平一凸（一正一反）</p>
         <p id="result-desc" class="result-desc">神明應允・大吉順遂</p>
       </section>
 
@@ -57,19 +167,65 @@
         </div>
       </div>
 
-      <!-- Bottom circular style dock (cleanly separated above the ad banner safe zone) -->
+      <!-- Bottom circular style dock -->
       <nav class="style-dock" aria-label="選擇道具款式">
         <div id="style-dock-list" class="style-dock-list"></div>
       </nav>
     </main>
 
-    <!-- Reserved Bottom Banner Ad Safe Zone (native AdMob Adaptive Banner overlays here) -->
+    <!-- Reserved Bottom Banner Ad Safe Zone -->
     <footer id="ad-banner-slot" class="ad-banner-slot" aria-label="底部橫幅廣告區">
       <div id="ad-web-preview" class="ad-web-preview">
         <span class="ad-tag">AD</span>
         <span class="ad-preview-text">底部橫幅廣告預留區（AdMob Adaptive Banner）</span>
       </div>
     </footer>
+
+    <!-- Photo Frame Editor Modal (點選檀木相框即可上傳照片與編輯名稱) -->
+    <div id="frame-modal-backdrop" class="modal-backdrop hidden" aria-hidden="true"></div>
+    <section id="frame-modal" class="frame-modal hidden" role="dialog" aria-modal="true" aria-labelledby="frame-modal-title">
+      <div class="modal-header">
+        <h2 id="frame-modal-title">編輯供桌相框</h2>
+        <button id="frame-modal-close" class="modal-close-btn" type="button" aria-label="關閉視窗">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-preview-area">
+        <div class="modal-sandalwood-preview">
+          <div class="modal-frame-mat">
+            <img id="modal-photo-preview" class="modal-photo-preview hidden" alt="相框預覽照片" />
+            <span id="modal-default-preview" class="modal-default-preview">神明</span>
+          </div>
+          <div id="modal-nameplate-preview" class="modal-nameplate-preview hidden">神明</div>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label for="target-name-input">稱呼名稱（會顯示在相框與擲筊結果中）</label>
+        <input id="target-name-input" type="text" maxlength="10" placeholder="例如：神明、爺爺、阿嬤、主子…" autocomplete="off" />
+      </div>
+
+      <div class="modal-photo-actions">
+        <input id="photo-file-input" class="hidden" type="file" accept="image/*" />
+        <button id="upload-photo-btn" class="modal-btn modal-btn-secondary" type="button">
+          選擇／上傳照片
+        </button>
+        <button id="clear-photo-btn" class="modal-btn modal-btn-ghost hidden" type="button">
+          移除照片
+        </button>
+      </div>
+
+      <p class="modal-privacy-note">照片與名稱僅儲存在您的手機本機，不會上傳至網路；不上傳照片也能直接擲筊。</p>
+
+      <div class="modal-footer">
+        <button id="reset-frame-btn" class="modal-btn modal-btn-ghost" type="button">恢復預設「神明」</button>
+        <button id="save-frame-btn" class="modal-btn modal-btn-primary" type="button">完成套用</button>
+      </div>
+    </section>
   </div>
 
   <script src="./styles-data.js"></script>

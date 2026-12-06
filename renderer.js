@@ -84,9 +84,9 @@ class JiaobeiRenderer {
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5;
-    const floorCenterY = h * 0.50;
-    const topY = h * 0.21;
-    const botY = h * 0.77;
+    const floorCenterY = h * 0.56;
+    const topY = Math.max(216, h * 0.285);
+    const botY = h * 0.82;
     const floorH = botY - topY;
 
     // Perspective parameters: gently converging upward like Style A's cozy top-down tilt
@@ -246,7 +246,7 @@ class JiaobeiRenderer {
 
     // 6. Expanding dashed terracotta rings while pressing & shaking
     if (shakeIntensity > 0.02) {
-      const auraY = h * 0.52;
+      const auraY = h * 0.595;
       for (let i = 0; i < 3; i++) {
         const phase = (time * 1.7 + i * 0.333) % 1;
         const rad = 56 + phase * Math.min(w, h) * 0.30;
@@ -312,8 +312,8 @@ class JiaobeiRenderer {
         this._traceSlipperPath(ctx, 32 * unitScale, 68 * unitScale, piece.index === 0 ? -1 : 1);
         ctx.fill();
       } else {
-        ctx.scale(shadowSpread, shadowSpread * (piece.standing ? 0.34 : 0.84));
-        this._traceStyleAJiaobeiPath(ctx, 50 * unitScale, 25 * unitScale);
+        ctx.scale(shadowSpread, shadowSpread * (piece.standing ? 0.34 : 0.86));
+        this._traceStyleAJiaobeiPath(ctx, 54 * unitScale, 31 * unitScale);
         ctx.fill();
       }
       ctx.filter = 'none';
@@ -374,68 +374,74 @@ class JiaobeiRenderer {
   }
 
   /* ============================================================
-   * ITEM 1: 傳統紅木筊 — Exact Sleek Half-Moon Wedge Matching User's Reference Image!
-   * - Clean sleek D-crescent wedge (arched back on top, slightly bowed crisp straight chord on bottom,
-   *   gently tapered rounded tips — matching the exact shape from Style A reference!)
-   * - Convex (凸): Deep glossy scarlet-crimson lacquer with the iconic double-curved shoulder ridge
-   *   and crisp white gouache highlight arc!
-   * - Flat (平): Exact same sleek silhouette with warm light sliced-wood planar center + crisp red outer rim
-   *   & flat woodgrain lines for 100% instant front/back distinction!
+   * ITEM 1: 傳統紅木筊 — Plump Authentic Sculptural Red Lacquered Jiaobei!
+   * - Fuller crescent-moon silhouette with sweeping outer arch, gentle concave inner curve & crisp tips
+   * - Convex (凸): Rich glossy crimson-red bulging 3D dome with broad silky curved specular crest
+   * - Flat   (平): Clearly planar matte coral-vermilion cut face with linear woodgrain strokes,
+   *                sharp planar rim bevel, and visible rounded deep-red bowl thickness underneath!
    * ============================================================ */
   _traceStyleAJiaobeiPath(ctx, halfW, halfH) {
-    // Sleek half-moon wedge matching the user's uploaded Style A crop:
-    // Outer arched dome curves smoothly over -Y; inner flat chord runs cleanly across +Y with gently tapered corners.
     ctx.beginPath();
-    ctx.moveTo(-halfW * 0.96, halfH * 0.48);
-    // Smooth sleek outer semi-elliptical arch
+    // Left crescent tip
+    ctx.moveTo(-halfW, halfH * 0.42);
+    // Generous, plump sweeping outer dome arch
     ctx.bezierCurveTo(
-      -halfW * 0.88, -halfH * 1.15,
-      halfW * 0.88, -halfH * 1.15,
-      halfW * 0.96, halfH * 0.48
+      -halfW * 0.84, -halfH * 1.18,
+      halfW * 0.84, -halfH * 1.18,
+      halfW, halfH * 0.42
     );
-    // Crisp slightly rounded right tip corner
-    ctx.quadraticCurveTo(halfW * 1.0, halfH * 0.68, halfW * 0.80, halfH * 0.70);
-    // Clean gently bowed inner straight-ish chord
-    ctx.quadraticCurveTo(0, halfH * 0.78, -halfW * 0.80, halfH * 0.70);
-    // Crisp slightly rounded left tip corner
-    ctx.quadraticCurveTo(-halfW * 1.0, halfH * 0.68, -halfW * 0.96, halfH * 0.48);
+    // Crisp tapered right crescent tip
+    ctx.quadraticCurveTo(halfW * 0.99, halfH * 0.68, halfW * 0.78, halfH * 0.62);
+    // Subtle authentic crescent inner belly curve
+    ctx.bezierCurveTo(
+      halfW * 0.28, halfH * 0.34,
+      -halfW * 0.28, halfH * 0.34,
+      -halfW * 0.78, halfH * 0.62
+    );
+    // Crisp tapered left crescent tip
+    ctx.quadraticCurveTo(-halfW * 0.99, halfH * 0.68, -halfW, halfH * 0.42);
     ctx.closePath();
   }
 
   _drawWoodJiaobei(ctx, unitScale, isFlatUp, faceScaleY, sinFlip, isStanding) {
-    const halfW = 50 * unitScale;
-    const halfH = 25 * unitScale;
+    const halfW = 54 * unitScale;
+    const halfH = 31 * unitScale;
 
     if (isStanding) {
-      const standH = 21 * unitScale;
+      const standH = 24 * unitScale;
       ctx.beginPath();
       ctx.moveTo(-halfW * 0.94, 2);
-      ctx.quadraticCurveTo(0, -standH * 1.25, halfW * 0.94, 2);
-      ctx.quadraticCurveTo(0, standH * 0.40, -halfW * 0.94, 2);
+      ctx.quadraticCurveTo(0, -standH * 1.28, halfW * 0.94, 2);
+      ctx.quadraticCurveTo(0, standH * 0.44, -halfW * 0.94, 2);
       ctx.closePath();
       const g = ctx.createLinearGradient(-halfW, -standH, halfW, standH);
-      g.addColorStop(0, '#8d1810');
-      g.addColorStop(0.5, '#d83826');
-      g.addColorStop(1, '#7c140c');
+      g.addColorStop(0, '#8e140e');
+      g.addColorStop(0.5, '#e83222');
+      g.addColorStop(1, '#7c100a');
       ctx.fillStyle = g;
       ctx.fill();
       ctx.strokeStyle = this.ink;
-      ctx.lineWidth = 2.3 * unitScale;
+      ctx.lineWidth = 2.4 * unitScale;
       ctx.stroke();
       return;
     }
 
-    const thickness = (6 + Math.abs(sinFlip) * 9) * unitScale;
+    // Plump 3D curved bowl underside thickness (especially visible under flat face & during tumble!)
+    const baseThick = isFlatUp ? 11 * unitScale : 7 * unitScale;
+    const thickness = baseThick + Math.abs(sinFlip) * 11 * unitScale;
 
-    // 3D wooden rim thickness (seen subtly underneath & prominently when flipping)
     ctx.save();
-    ctx.translate(0, thickness * 0.48);
+    ctx.translate(0, thickness * 0.56);
     ctx.scale(1, faceScaleY);
     this._traceStyleAJiaobeiPath(ctx, halfW, halfH);
-    ctx.fillStyle = isFlatUp ? '#ad261a' : '#6b120b';
+    const bowlGrad = ctx.createLinearGradient(-halfW, 0, halfW, 0);
+    bowlGrad.addColorStop(0, '#7c0f0a');
+    bowlGrad.addColorStop(0.5, isFlatUp ? '#b81d14' : '#6b0c08');
+    bowlGrad.addColorStop(1, '#7c0f0a');
+    ctx.fillStyle = bowlGrad;
     ctx.fill();
     ctx.strokeStyle = this.ink;
-    ctx.lineWidth = 2.1 * unitScale;
+    ctx.lineWidth = 2.2 * unitScale;
     ctx.lineJoin = 'round';
     ctx.stroke();
     ctx.restore();
@@ -448,114 +454,98 @@ class JiaobeiRenderer {
     ctx.clip();
 
     if (isFlatUp) {
-      // === FLAT FACE (平面): Exact same sleek silhouette, pale warm woodgrain cut face inside red bevel ===
-      ctx.fillStyle = '#c93626';
+      // === FLAT FACE (平面): Clearly FLAT matte coral-red painted cut wood plane ===
+      // Uniform bright matte planar coral-red gradient (clearly flatter & lighter than the glossy crimson dome!)
+      const flatGrad = ctx.createLinearGradient(-halfW * 0.7, -halfH * 0.9, halfW * 0.7, halfH * 0.8);
+      flatGrad.addColorStop(0, '#ff7d6e');
+      flatGrad.addColorStop(0.52, '#f25b4b');
+      flatGrad.addColorStop(1, '#de4638');
+      ctx.fillStyle = flatGrad;
       ctx.fillRect(-halfW * 1.2, -halfH * 1.3, halfW * 2.4, halfH * 2.6);
 
-      // Recessed flat pale-wood cut face
-      ctx.save();
-      ctx.translate(0, halfH * 0.04);
-      ctx.scale(0.86, 0.80);
-      this._traceStyleAJiaobeiPath(ctx, halfW, halfH);
-      const flatGrad = ctx.createLinearGradient(-halfW, -halfH * 0.8, halfW, halfH);
-      flatGrad.addColorStop(0, '#fae0c4');
-      flatGrad.addColorStop(0.55, '#f0bc98');
-      flatGrad.addColorStop(1, '#e19c74');
-      ctx.fillStyle = flatGrad;
-      ctx.fill();
-
-      // Clean delicate woodgrain waves across the flat face
-      ctx.strokeStyle = 'rgba(156, 74, 40, 0.36)';
-      ctx.lineWidth = 1.3 * unitScale;
-      for (let i = -1; i <= 2; i++) {
-        const yOff = i * halfH * 0.28 - halfH * 0.08;
+      // Subtle flat saw-cut woodgrain streaks across the planar surface (matching the real photo!)
+      ctx.strokeStyle = 'rgba(166, 36, 24, 0.24)';
+      ctx.lineWidth = 1.6 * unitScale;
+      ctx.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) {
+        const yOff = i * halfH * 0.25 - halfH * 0.04;
         ctx.beginPath();
-        ctx.moveTo(-halfW * 0.92, yOff);
-        ctx.bezierCurveTo(-halfW * 0.3, yOff - 4 * unitScale, halfW * 0.3, yOff + 4 * unitScale, halfW * 0.92, yOff - 1 * unitScale);
+        ctx.moveTo(-halfW * 0.92, yOff + 2 * unitScale);
+        ctx.lineTo(halfW * 0.92, yOff - 5 * unitScale);
+        ctx.stroke();
+      }
+      // Subtle lighter chalky-matte grain streaks to emphasize flat matte texture
+      ctx.strokeStyle = 'rgba(255, 206, 198, 0.34)';
+      ctx.lineWidth = 2.0 * unitScale;
+      for (const yOff of [-halfH * 0.28, halfH * 0.08]) {
+        ctx.beginPath();
+        ctx.moveTo(-halfW * 0.62, yOff + 1 * unitScale);
+        ctx.lineTo(halfW * 0.56, yOff - 4 * unitScale);
         ctx.stroke();
       }
 
-      // Crisp inner beveled ink seam
-      ctx.strokeStyle = 'rgba(116, 36, 20, 0.62)';
-      ctx.lineWidth = 1.5 * unitScale;
+      // Crisp inner planar bevel highlight line along the sliced edge (screams "flat cut top"!)
+      ctx.save();
+      ctx.scale(0.92, 0.89);
       this._traceStyleAJiaobeiPath(ctx, halfW, halfH);
+      ctx.strokeStyle = 'rgba(255, 212, 204, 0.62)';
+      ctx.lineWidth = 1.8 * unitScale;
       ctx.stroke();
       ctx.restore();
     } else {
-      // === CONVEX FACE (凸面): Exact glossy scarlet-red lacquered dome matching user's uploaded photo! ===
-      // 1. Outer curved lacquer bevel band
-      const outerGrad = ctx.createLinearGradient(0, -halfH, 0, halfH);
-      outerGrad.addColorStop(0, '#dd4834');
-      outerGrad.addColorStop(0.5, '#ba261a');
-      outerGrad.addColorStop(1, '#78130c');
-      ctx.fillStyle = outerGrad;
+      // === CONVEX DOME BACK (凸面): Plump, bulging, high-gloss lacquered deep red dome! ===
+      // 1. Rich 3D spherical-dome shading (bright glowing scarlet crest -> deep crimson slopes -> dark curved base)
+      const domeGrad = ctx.createRadialGradient(
+        -halfW * 0.10, -halfH * 0.38, halfH * 0.08,
+        0, halfH * 0.16, halfW * 1.08
+      );
+      domeGrad.addColorStop(0, '#ff4834');
+      domeGrad.addColorStop(0.38, '#df2218');
+      domeGrad.addColorStop(0.75, '#ad140e');
+      domeGrad.addColorStop(1, '#6d0a07');
+      ctx.fillStyle = domeGrad;
       ctx.fillRect(-halfW * 1.2, -halfH * 1.3, halfW * 2.4, halfH * 2.6);
 
-      // 2. Signature inner curved dome face with delicate dark ink shoulder ridge (exact Style A detail!)
+      // 2. Deep curved belly underside shadow along the lower crescent edge (makes dome bulge forward in 3D!)
+      const bellyGrad = ctx.createLinearGradient(0, -halfH * 0.05, 0, halfH * 0.72);
+      bellyGrad.addColorStop(0, 'rgba(72, 6, 4, 0)');
+      bellyGrad.addColorStop(0.68, 'rgba(72, 6, 4, 0.28)');
+      bellyGrad.addColorStop(1, 'rgba(48, 4, 3, 0.52)');
+      ctx.fillStyle = bellyGrad;
+      ctx.fillRect(-halfW * 1.2, -halfH * 0.1, halfW * 2.4, halfH * 1.1);
+
+      // 3. Broad, silky curved lacquer reflection sweeping across the plump dome ridge (just like real glossy paint!)
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(-halfW * 0.86, halfH * 0.58);
-      ctx.bezierCurveTo(-halfW * 0.72, -halfH * 0.72, halfW * 0.72, -halfH * 0.72, halfW * 0.86, halfH * 0.58);
-      ctx.quadraticCurveTo(0, halfH * 0.72, -halfW * 0.86, halfH * 0.58);
-      ctx.closePath();
-
-      const innerGrad = ctx.createRadialGradient(
-        -halfW * 0.14, -halfH * 0.25, halfH * 0.08,
-        0, halfH * 0.2, halfW * 0.95
-      );
-      innerGrad.addColorStop(0, '#d83826');
-      innerGrad.addColorStop(0.55, '#b62116');
-      innerGrad.addColorStop(1, '#7a120b');
-      ctx.fillStyle = innerGrad;
-      ctx.fill();
-
-      // Subtle watercolor dark rim shading along bottom chord
-      ctx.strokeStyle = 'rgba(64, 10, 6, 0.35)';
-      ctx.lineWidth = 3.2 * unitScale;
-      ctx.beginPath();
-      ctx.moveTo(-halfW * 0.84, halfH * 0.62);
-      ctx.quadraticCurveTo(0, halfH * 0.72, halfW * 0.84, halfH * 0.62);
-      ctx.stroke();
-
-      // Iconic curved hand-inked ridge seam separating the plump outer rounded shoulder from the main face
-      ctx.strokeStyle = 'rgba(54, 24, 16, 0.74)';
-      ctx.lineWidth = 1.65 * unitScale;
-      ctx.beginPath();
-      ctx.moveTo(-halfW * 0.84, halfH * 0.56);
-      ctx.bezierCurveTo(-halfW * 0.70, -halfH * 0.72, halfW * 0.70, -halfH * 0.72, halfW * 0.84, halfH * 0.56);
-      ctx.stroke();
-      ctx.restore();
-
-      // 3. Signature glossy white-cream lacquer highlight running along the curved outer shoulder!
-      ctx.strokeStyle = 'rgba(255, 236, 224, 0.78)';
-      ctx.lineWidth = 3.6 * unitScale;
+      ctx.strokeStyle = 'rgba(255, 216, 206, 0.58)';
+      ctx.lineWidth = 9.5 * unitScale;
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-halfW * 0.72, halfH * 0.12);
-      ctx.bezierCurveTo(-halfW * 0.52, -halfH * 0.58, -halfW * 0.06, -halfH * 0.82, halfW * 0.24, -halfH * 0.72);
+      ctx.moveTo(-halfW * 0.68, halfH * 0.16);
+      ctx.bezierCurveTo(-halfW * 0.42, -halfH * 0.58, halfW * 0.28, -halfH * 0.68, halfW * 0.66, -halfH * 0.18);
       ctx.stroke();
 
-      // Secondary crisp gloss glint dot on outer curved shoulder
-      ctx.fillStyle = 'rgba(255, 248, 242, 0.88)';
+      // 4. Crisp pure-white wet-lacquer specular crest along the exact top curve of the dome
+      ctx.strokeStyle = 'rgba(255, 248, 245, 0.90)';
+      ctx.lineWidth = 3.6 * unitScale;
       ctx.beginPath();
-      ctx.ellipse(halfW * 0.38, -halfH * 0.62, 3.6 * unitScale, 1.9 * unitScale, 0.42, 0, Math.PI * 2);
+      ctx.moveTo(-halfW * 0.58, halfH * 0.02);
+      ctx.bezierCurveTo(-halfW * 0.34, -halfH * 0.52, halfW * 0.14, -halfH * 0.62, halfW * 0.44, -halfH * 0.42);
+      ctx.stroke();
+
+      // Little sharp specular highlight glint near tip
+      ctx.fillStyle = 'rgba(255, 252, 250, 0.92)';
+      ctx.beginPath();
+      ctx.ellipse(halfW * 0.56, -halfH * 0.28, 3.6 * unitScale, 1.9 * unitScale, 0.52, 0, Math.PI * 2);
       ctx.fill();
-
-      // Warm subtle highlight along inner straight lower edge (like the uploaded reference!)
-      ctx.strokeStyle = 'rgba(255, 198, 174, 0.32)';
-      ctx.lineWidth = 1.8 * unitScale;
-      ctx.beginPath();
-      ctx.moveTo(-halfW * 0.62, halfH * 0.55);
-      ctx.quadraticCurveTo(0, halfH * 0.64, halfW * 0.62, halfH * 0.55);
-      ctx.stroke();
+      ctx.restore();
     }
 
     ctx.restore();
 
-    // Crisp espresso hand-drawn ink outline
+    // Crisp Style A espresso hand-drawn ink outline
     this._traceStyleAJiaobeiPath(ctx, halfW, halfH);
     ctx.strokeStyle = this.ink;
-    ctx.lineWidth = 2.4 * unitScale;
+    ctx.lineWidth = 2.45 * unitScale;
     ctx.lineJoin = 'round';
     ctx.stroke();
     ctx.restore();
@@ -892,7 +882,7 @@ class JiaobeiRenderer {
   drawHandsBack(ctx, handState, w, h, unitScale) {
     if (handState.visibility <= 0.01) return;
     const cx = w * 0.5 + handState.shakeX;
-    const baseY = h * 0.535 + handState.offsetY + handState.shakeY;
+    const baseY = h * 0.605 + handState.offsetY + handState.shakeY;
 
     // Fade open palms out cleanly as clasped cover closes in (clasp > 0.45)
     const openAlpha = Math.max(0, Math.min(1, 1 - Math.max(0, (handState.clasp - 0.35) / 0.4)));
@@ -944,7 +934,7 @@ class JiaobeiRenderer {
   drawHandsFront(ctx, handState, w, h, unitScale) {
     if (handState.visibility <= 0.01) return;
     const cx = w * 0.5 + handState.shakeX;
-    const baseY = h * 0.535 + handState.offsetY + handState.shakeY;
+    const baseY = h * 0.605 + handState.offsetY + handState.shakeY;
 
     ctx.save();
     ctx.globalAlpha = Math.max(0, Math.min(1, handState.visibility));
