@@ -1,0 +1,15 @@
+{
+  "appId": "com.godtoldyou.jiaobei",
+  "appName": "超自然神器",
+  "webDir": "www",
+  "backgroundColor": "#fbf6ec",
+  "android": {
+    "backgroundColor": "#fbf6ec",
+    "allowMixedContent": false
+  },
+  "ios": {
+    "backgroundColor": "#fbf6ec",
+    "contentInset": "never",
+    "preferredContentMode": "mobile"
+  }
+}

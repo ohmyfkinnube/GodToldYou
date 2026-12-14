@@ -12,7 +12,7 @@
 </head>
 <body>
   <div id="app" class="app-shell">
-    <!-- Top hand-drawn header: App Title + Vibration & Sound toggles side by side -->
+    <!-- Top hand-drawn header: App Title on left; Vibration & Sound toggles on right -->
     <header class="top-bar">
       <div class="brand-left">
         <h1>超自然神器</h1>
@@ -49,10 +49,45 @@
 
     <!-- Main interactive stage -->
     <main id="stage-wrap" class="stage-wrap" role="application" aria-label="按住螢幕搖動雙手，放開即可擲出">
+      <canvas id="bg-canvas"></canvas>
       <canvas id="stage-canvas"></canvas>
 
       <!-- Hand-drawn Altar Table Scene (供桌 + 檀木相框 + 冒煙香爐) positioned in the upper red-box zone -->
       <section id="altar-scene" class="altar-scene" aria-label="供桌與對象相框">
+        <!-- Standing Jiaobei (立筊) Miracle Golden Halo & Ring Flash Effect around the entire altar -->
+        <div id="altar-miracle-bg" class="altar-miracle-bg" aria-hidden="true">
+          <div class="altar-miracle-burst"></div>
+          <div class="altar-miracle-rays"></div>
+          <svg class="altar-miracle-ring-svg" viewBox="0 0 360 228" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="miracleRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff8d6" />
+                <stop offset="35%" stop-color="#ffd24c" />
+                <stop offset="70%" stop-color="#ff9e2c" />
+                <stop offset="100%" stop-color="#fff6c4" />
+              </linearGradient>
+            </defs>
+            <ellipse class="miracle-ring-glow" cx="180" cy="114" rx="166" ry="98" fill="none" stroke="#ffd864" stroke-width="11" />
+            <ellipse class="miracle-ring-core" cx="180" cy="114" rx="166" ry="98" fill="none" stroke="url(#miracleRingGrad)" stroke-width="4" />
+            <ellipse class="miracle-ring-dash" cx="180" cy="114" rx="158" ry="90" fill="none" stroke="#fff7ce" stroke-width="2.2" stroke-dasharray="14 14 4 14" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <div id="altar-miracle-sparks" class="altar-miracle-sparks" aria-hidden="true">
+          <span class="miracle-spark ms-1">✦</span>
+          <span class="miracle-spark ms-2">✧</span>
+          <span class="miracle-spark ms-3">✦</span>
+          <span class="miracle-spark ms-4">✦</span>
+          <span class="miracle-spark ms-5">✧</span>
+          <span class="miracle-spark ms-6">✦</span>
+          <span class="miracle-spark ms-7">✦</span>
+          <span class="miracle-spark ms-8">✧</span>
+          <span class="miracle-spark ms-9">✦</span>
+          <span class="miracle-spark ms-10">✦</span>
+          <span class="miracle-spark ms-11">✧</span>
+          <span class="miracle-spark ms-12">✦</span>
+        </div>
+
         <div class="altar-items-row">
           <!-- Interactive Sandalwood Photo Frame (檀木相框) -->
           <button id="altar-frame-btn" class="sandalwood-frame" type="button" aria-label="點擊更換相框照片與名稱" title="點擊編輯相框照片與名稱">
@@ -69,55 +104,22 @@
             <span id="altar-nameplate" class="altar-nameplate hidden">神明</span>
           </button>
 
-          <!-- Hand-drawn Bronze Incense Burner (香爐 + 三炷清香 + 裊裊青煙) -->
+          <!-- Hand-drawn C3 Rounded Bronze Incense Burner (圓潤Q版暖銅爐 + 紮根三炷紅腳香 + 動態青煙 + F4 發爐) -->
           <div class="censer-wrap" aria-hidden="true">
-            <svg class="censer-svg" viewBox="0 0 88 94" width="76" height="82">
-              <!-- Animated gentle incense smoke wisps -->
-              <path class="smoke-wisp smoke-1" d="M36 44 C31 33, 41 24, 34 12 C32 8, 35 5, 38 3" fill="none" stroke="#a69586" stroke-width="2.2" stroke-linecap="round" />
-              <path class="smoke-wisp smoke-2" d="M44 42 C49 30, 39 22, 46 10 C48 6, 45 4, 42 2" fill="none" stroke="#b3a192" stroke-width="2.0" stroke-linecap="round" />
-              <path class="smoke-wisp smoke-3" d="M52 44 C56 35, 48 27, 54 15" fill="none" stroke="#bca998" stroke-width="1.8" stroke-linecap="round" />
-
-              <!-- Three incense sticks -->
-              <line x1="37" y1="59" x2="34" y2="41" stroke="#8a5632" stroke-width="2.2" stroke-linecap="round" />
-              <line x1="44" y1="58" x2="44" y2="38" stroke="#8a5632" stroke-width="2.2" stroke-linecap="round" />
-              <line x1="51" y1="59" x2="54" y2="41" stroke="#8a5632" stroke-width="2.2" stroke-linecap="round" />
-              <!-- Glowing ember tips -->
-              <circle cx="34" cy="40.5" r="2.2" fill="#e64a2e" />
-              <circle cx="44" cy="37.5" r="2.3" fill="#eb5334" />
-              <circle cx="54" cy="40.5" r="2.2" fill="#e64a2e" />
-
-              <!-- Censer cast shadow on tabletop -->
-              <ellipse cx="44" cy="87" rx="28" ry="5.5" fill="rgba(54, 32, 22, 0.22)" />
-
-              <!-- Censer feet -->
-              <path d="M26 78 L22 86 Q26 88 30 85 L32 79 Z" fill="#8f5d2b" stroke="#362016" stroke-width="2.1" stroke-linejoin="round" />
-              <path d="M62 78 L66 86 Q62 88 58 85 L56 79 Z" fill="#8f5d2b" stroke="#362016" stroke-width="2.1" stroke-linejoin="round" />
-              <path d="M40 80 L41 88 Q44 90 47 88 L48 80 Z" fill="#a26c34" stroke="#362016" stroke-width="2.1" stroke-linejoin="round" />
-
-              <!-- Twin curved handles (雙耳) -->
-              <path d="M21 63 C11 60, 11 73, 21 72" fill="none" stroke="#362016" stroke-width="5.2" stroke-linecap="round" />
-              <path d="M21 63 C11 60, 11 73, 21 72" fill="none" stroke="#c88d45" stroke-width="2.4" stroke-linecap="round" />
-              <path d="M67 63 C77 60, 77 73, 67 72" fill="none" stroke="#362016" stroke-width="5.2" stroke-linecap="round" />
-              <path d="M67 63 C77 60, 77 73, 67 72" fill="none" stroke="#c88d45" stroke-width="2.4" stroke-linecap="round" />
-
-              <!-- Plump bronze censer bowl -->
-              <defs>
-                <linearGradient id="censerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#e5b368" />
-                  <stop offset="52%" stop-color="#c3843c" />
-                  <stop offset="100%" stop-color="#875021" />
-                </linearGradient>
-              </defs>
-              <path d="M20 59 C17 75, 27 83, 44 83 C61 83, 71 75, 68 59 Z" fill="url(#censerGrad)" stroke="#362016" stroke-width="2.3" stroke-linejoin="round" />
-
-              <!-- Ash bed oval inside rim -->
-              <ellipse cx="44" cy="59" rx="24" ry="5.5" fill="#d9cbb9" stroke="#362016" stroke-width="2.2" />
-              <ellipse cx="44" cy="59.5" rx="18" ry="3.2" fill="#c7b6a1" />
-
-              <!-- Subtle bronze highlight & center embossed emblem -->
-              <path d="M26 67 Q30 75 36 77" fill="none" stroke="rgba(255, 240, 206, 0.55)" stroke-width="2.2" stroke-linecap="round" />
-              <circle cx="44" cy="71.5" r="4.2" fill="none" stroke="#5b3416" stroke-width="1.6" />
+            <div class="censer-falu-glow"></div>
+            <img id="censer-falu-img" class="censer-falu-img" src="./assets/censer-falu-f4.png" alt="" />
+            <div class="censer-falu-sparks">
+              <span class="falu-ember fe-1">✦</span>
+              <span class="falu-ember fe-2">✧</span>
+              <span class="falu-ember fe-3">✦</span>
+              <span class="falu-ember fe-4">✧</span>
+            </div>
+            <svg class="censer-smoke-svg" viewBox="0 0 86 44">
+              <path class="smoke-wisp smoke-1" d="M31 36 C26 26, 35 18, 29 8 C27 5, 30 3, 33 2" fill="none" stroke="#a69586" stroke-width="2.1" stroke-linecap="round" />
+              <path class="smoke-wisp smoke-2" d="M43 30 C48 20, 39 14, 45 5 C47 3, 44 1, 41 0" fill="none" stroke="#b3a192" stroke-width="2.0" stroke-linecap="round" />
+              <path class="smoke-wisp smoke-3" d="M55 36 C59 27, 51 19, 57 9" fill="none" stroke="#bca998" stroke-width="1.8" stroke-linecap="round" />
             </svg>
+            <img id="censer-img" class="censer-img" src="./assets/censer-c3.png" alt="" />
           </div>
         </div>
 
@@ -149,15 +151,33 @@
         </svg>
       </section>
 
+      <!-- Active Question Prayer Slip (shown cleanly under altar when user has entered a question) -->
+      <button id="active-question-pill" class="active-question-pill hidden" type="button" aria-label="編輯目前問事內容" title="點擊編輯問事內容">
+        <span class="active-question-tag">問事</span>
+        <span id="active-question-text" class="active-question-text"></span>
+      </button>
+
       <!-- Result stamp card (positioned cleanly BELOW the altar table so the photo frame stays visible!) -->
       <section id="result-card" class="result-card hidden" aria-live="polite">
         <div class="result-badge-row">
           <span id="result-stamp" class="result-stamp">吉</span>
           <h2 id="result-title" class="result-title">聖筊</h2>
         </div>
+        <p id="result-question" class="result-question hidden"></p>
         <p id="result-faces" class="result-faces">一平一凸（一正一反）</p>
         <p id="result-desc" class="result-desc">神明應允・大吉順遂</p>
       </section>
+
+      <!-- 5-Second Sincerity Charge Progress Bar (shown on press when a question is filled!) -->
+      <div id="charge-bar-wrap" class="charge-bar-wrap hidden" aria-live="polite">
+        <div class="charge-header">
+          <span id="charge-status" class="charge-status">誠心默念集氣中…</span>
+          <span id="charge-timer" class="charge-timer">0.0 / 3.0 秒</span>
+        </div>
+        <div class="charge-track">
+          <div id="charge-fill" class="charge-fill"></div>
+        </div>
+      </div>
 
       <!-- Interaction prompt -->
       <div id="prompt-bar" class="prompt-bar" aria-live="polite">
@@ -167,9 +187,22 @@
         </div>
       </div>
 
-      <!-- Bottom circular style dock -->
-      <nav class="style-dock" aria-label="選擇道具款式">
-        <div id="style-dock-list" class="style-dock-list"></div>
+      <!-- Bottom circular dock: Upward-Expanding Hand Picker (left of 紅木筊) + 3 Divination Items -->
+      <nav class="style-dock" aria-label="選擇手型與道具款式">
+        <div class="style-dock-row">
+          <div id="hand-picker-wrap" class="hand-picker-wrap">
+            <div id="hand-picker-tray" class="hand-picker-tray hidden" role="menu" aria-label="選擇手型款式"></div>
+            <button id="hand-switcher-btn" class="dock-item hand-switcher-item" type="button" aria-haspopup="true" aria-expanded="false" aria-label="展開選擇手型" title="點擊展開選擇手型">
+              <span class="dock-circle hand-switcher-circle">
+                <canvas id="hand-switcher-preview" class="dock-preview"></canvas>
+                <span class="hand-cycle-badge" aria-hidden="true">▲</span>
+              </span>
+              <span id="hand-switcher-label" class="dock-label">手手</span>
+            </button>
+          </div>
+          <span class="dock-divider" aria-hidden="true"></span>
+          <div id="style-dock-list" class="style-dock-list"></div>
+        </div>
       </nav>
     </main>
 
@@ -207,6 +240,15 @@
       <div class="modal-field">
         <label for="target-name-input">稱呼名稱（會顯示在相框與擲筊結果中）</label>
         <input id="target-name-input" type="text" maxlength="10" placeholder="例如：神明、爺爺、阿嬤、主子…" autocomplete="off" />
+      </div>
+
+      <div class="modal-field">
+        <div class="modal-field-head">
+          <label for="target-question-input">想問的事（選填）</label>
+          <button id="clear-question-btn" class="field-clear-btn hidden" type="button">清除問題</button>
+        </div>
+        <textarea id="target-question-input" rows="2" maxlength="40" placeholder="例如：今年會不會加薪？該不該換工作？"></textarea>
+        <p class="modal-field-hint">有填問事時，擲筊需誠心長按集滿 3 秒進度條才會擲出，結果會連動你的問題。</p>
       </div>
 
       <div class="modal-photo-actions">

@@ -3,6 +3,9 @@
  * - wood:    Hollow lacquered wooden clacks (啪答・喀答)
  * - coin:    Bright shimmering metallic NT$10 coin clinks (叮噹・噹啷)
  * - slipper: Soft floppy rubber flip-flop slap on floor (啪嗒・噗啪)
+ *
+ * Every short-lived node deterministically disconnects on `onended` to prevent
+ * audio-graph accumulation during long play sessions.
  */
 class JiaobeiAudio {
   constructor() {
@@ -29,6 +32,15 @@ class JiaobeiAudio {
     this.enabled = Boolean(value);
   }
 
+  _autoCleanup(sourceNode, ...extraNodes) {
+    sourceNode.onended = () => {
+      try { sourceNode.disconnect(); } catch (_) {}
+      for (const n of extraNodes) {
+        try { n.disconnect(); } catch (_) {}
+      }
+    };
+  }
+
   _createNoiseBuffer(ctx) {
     const length = Math.floor(ctx.sampleRate * 0.25);
     const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
@@ -39,9 +51,6 @@ class JiaobeiAudio {
     return buffer;
   }
 
-  /**
-   * Subtle tactile rattle while holding and shaking the hands.
-   */
   playShakeRattle(style, intensity = 0.5) {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -50,8 +59,29 @@ class JiaobeiAudio {
     const kind = style.sound.kind;
     const rand = 0.92 + Math.random() * 0.18;
 
+    if (kind === 'tube') {
+      // Crisp wooden bamboo sticks rattling together inside a hollow fortune tube
+      const hits = [0, 0.022];
+      hits.forEach((delay, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        const f = (880 + idx * 290) * rand;
+        osc.frequency.setValueAtTime(f, now + delay);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.62, now + delay + 0.032);
+        g.gain.setValueAtTime(0.0001, now + delay);
+        g.gain.linearRampToValueAtTime((0.065 + intensity * 0.06) / (idx + 1), now + delay + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + delay + 0.038);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        this._autoCleanup(osc, g);
+        osc.start(now + delay);
+        osc.stop(now + delay + 0.045);
+      });
+      return;
+    }
+
     if (kind === 'coin') {
-      // Crisp light metallic coin jingle inside cupped palms
       const freqs = [3100 * rand, 4720 * rand];
       freqs.forEach((f, idx) => {
         const osc = ctx.createOscillator();
@@ -63,6 +93,7 @@ class JiaobeiAudio {
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
         osc.connect(g);
         g.connect(ctx.destination);
+        this._autoCleanup(osc, g);
         osc.start(now);
         osc.stop(now + 0.075);
       });
@@ -70,7 +101,6 @@ class JiaobeiAudio {
     }
 
     if (kind === 'slipper') {
-      // Soft muffled rubber-on-rubber rub/pat
       const osc = ctx.createOscillator();
       const g = ctx.createGain();
       osc.type = 'triangle';
@@ -81,12 +111,12 @@ class JiaobeiAudio {
       g.gain.exponentialRampToValueAtTime(0.0001, now + 0.058);
       osc.connect(g);
       g.connect(ctx.destination);
+      this._autoCleanup(osc, g);
       osc.start(now);
       osc.stop(now + 0.065);
       return;
     }
 
-    // Default: classic hollow wood knock
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'sine';
@@ -97,13 +127,11 @@ class JiaobeiAudio {
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
     osc.connect(g);
     g.connect(ctx.destination);
+    this._autoCleanup(osc, g);
     osc.start(now);
     osc.stop(now + 0.055);
   }
 
-  /**
-   * Release air flick sound when tossing items upward.
-   */
   playRelease(style, charge = 0.5) {
     const ctx = this.ensureContext();
     if (!ctx || !this.noiseBuffer) return;
@@ -130,10 +158,10 @@ class JiaobeiAudio {
     src.connect(filter);
     filter.connect(g);
     g.connect(ctx.destination);
+    this._autoCleanup(src, filter, g);
     src.start(now);
     src.stop(now + 0.16);
 
-    // Extra crisp thumb-flick ping for coins!
     if (kind === 'coin') {
       const ping = ctx.createOscillator();
       const pg = ctx.createGain();
@@ -144,14 +172,12 @@ class JiaobeiAudio {
       pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
       ping.connect(pg);
       pg.connect(ctx.destination);
+      this._autoCleanup(ping, pg);
       ping.start(now);
       ping.stop(now + 0.2);
     }
   }
 
-  /**
-   * Distinct bounce impact sound per item!
-   */
   playBounce(style, impact = 0.8, pieceIndex = 0) {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -159,11 +185,29 @@ class JiaobeiAudio {
     const now = ctx.currentTime;
     const clamped = Math.max(0.08, Math.min(1, impact));
     const kind = style.sound.kind;
-    const pieceOffset = pieceIndex === 0 ? 1.0 : 1.08;
+    const pieceOffset = pieceIndex === 0 ? 1.0 : pieceIndex === 1 ? 1.08 : 1.16;
     const rand = 0.94 + Math.random() * 0.12;
 
+    if (kind === 'tube') {
+      // Light crisp wooden fortune-stick landing clack
+      const f = 920 * rand;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f * 1.12, now);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.72, now + 0.045);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(0.22 * clamped, now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.068);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      this._autoCleanup(osc, g);
+      osc.start(now);
+      osc.stop(now + 0.075);
+      return;
+    }
+
     if (kind === 'coin') {
-      // Metallic NT$10 coin clink with inharmonic shimmering overtones
       const base = 2480 * pieceOffset * rand;
       const partials = [
         { ratio: 1.0, amp: 0.16, decay: 0.32 },
@@ -180,6 +224,7 @@ class JiaobeiAudio {
         g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay * (0.55 + clamped * 0.5));
         osc.connect(g);
         g.connect(ctx.destination);
+        this._autoCleanup(osc, g);
         osc.start(now);
         osc.stop(now + p.decay + 0.06);
       }
@@ -196,6 +241,7 @@ class JiaobeiAudio {
         n.connect(hp);
         hp.connect(ng);
         ng.connect(ctx.destination);
+        this._autoCleanup(n, hp, ng);
         n.start(now);
         n.stop(now + 0.03);
       }
@@ -203,7 +249,6 @@ class JiaobeiAudio {
     }
 
     if (kind === 'slipper') {
-      // Unmistakable rubbery flip-flop slap ("啪嗒!") on temple tiles
       const thump = ctx.createOscillator();
       const tg = ctx.createGain();
       thump.type = 'triangle';
@@ -214,10 +259,10 @@ class JiaobeiAudio {
       tg.gain.exponentialRampToValueAtTime(0.0001, now + 0.082);
       thump.connect(tg);
       tg.connect(ctx.destination);
+      this._autoCleanup(thump, tg);
       thump.start(now);
       thump.stop(now + 0.09);
 
-      // Broad flat rubber slap transient
       if (this.noiseBuffer) {
         const slap = ctx.createBufferSource();
         slap.buffer = this.noiseBuffer;
@@ -232,13 +277,13 @@ class JiaobeiAudio {
         slap.connect(bp);
         bp.connect(sg);
         sg.connect(ctx.destination);
+        this._autoCleanup(slap, bp, sg);
         slap.start(now);
         slap.stop(now + 0.07);
       }
       return;
     }
 
-    // Classic hollow wooden Jiaobei clack
     const f1 = 550 * pieceOffset * rand;
     const f2 = f1 * 1.86;
 
@@ -252,6 +297,7 @@ class JiaobeiAudio {
     g1.gain.exponentialRampToValueAtTime(0.0001, now + 0.11 * (0.65 + clamped * 0.5));
     osc1.connect(g1);
     g1.connect(ctx.destination);
+    this._autoCleanup(osc1, g1);
     osc1.start(now);
     osc1.stop(now + 0.18);
 
@@ -264,6 +310,7 @@ class JiaobeiAudio {
     g2.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
     osc2.connect(g2);
     g2.connect(ctx.destination);
+    this._autoCleanup(osc2, g2);
     osc2.start(now);
     osc2.stop(now + 0.12);
 
@@ -281,14 +328,12 @@ class JiaobeiAudio {
       noise.connect(bp);
       bp.connect(ng);
       ng.connect(ctx.destination);
+      this._autoCleanup(noise, bp, ng);
       noise.start(now);
       noise.stop(now + 0.05);
     }
   }
 
-  /**
-   * Gentle celebratory or contemplative chime on result reveal.
-   */
   playResult(outcomeKey) {
     const ctx = this.ensureContext();
     if (!ctx) return;
@@ -299,6 +344,12 @@ class JiaobeiAudio {
       xiao: [440, 523.25],
       yin: [329.63, 293.66],
       li: [523.25, 659.25, 783.99, 1046.5],
+      gold_bar: [523.25, 659.25, 783.99, 1046.5, 1318.5],
+      da_ji: [523.25, 659.25, 783.99, 987.77],
+      ji: [493.88, 659.25, 783.99],
+      ping: [440, 554.37],
+      xiong: [349.23, 311.13],
+      da_xiong: [293.66, 261.63, 220],
     };
     const notes = chords[outcomeKey] || chords.sheng;
 
@@ -313,8 +364,32 @@ class JiaobeiAudio {
       g.gain.exponentialRampToValueAtTime(0.0001, start + 0.55);
       osc.connect(g);
       g.connect(ctx.destination);
+      this._autoCleanup(osc, g);
       osc.start(start);
       osc.stop(start + 0.6);
+    });
+  }
+
+  playChargeReady() {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const notes = [659.25, 987.77, 1318.5];
+    notes.forEach((freq, idx) => {
+      const start = now + idx * 0.045;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.075, start + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.42);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      this._autoCleanup(osc, g);
+      osc.start(start);
+      osc.stop(start + 0.46);
     });
   }
 }
